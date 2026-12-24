@@ -1,0 +1,1384 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="theme-color" content="#0b1726"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OrbitFoundry 2.0 · Орбитальная литейная</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#eaf4fc;background:radial-gradient(ellipse at 42% 65%,#163048,#080f1c 68%);font:15px system-ui;min-height:100vh;display:grid;place-items:center}
+main{width:min(94vw,760px);padding:16px 0}main.game-view{width:min(94vw,620px)}[hidden]{display:none!important}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}small,label{display:block;color:#9eb2c8;font:bold 11px monospace;letter-spacing:1.6px;text-transform:uppercase}small{color:#65eed2}h1{font-size:clamp(17px,4vw,25px);letter-spacing:-.7px;margin:3px 0}
+section{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:clamp(9px,3vw,22px)}
+#well{position:relative;align-self:start;border-radius:15px;overflow:hidden;border:1px solid #476278;box-shadow:0 12px 40px #0005}canvas{width:100%;display:block}
+#veil{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:12px;background:linear-gradient(#06101e44,#06101eda 40%,#06101eda 60%,#06101e11)}#veil[hidden]{display:none}
+h2{font-size:clamp(17px,4vw,25px);margin:0 0 8px}p{color:#bbcadc;line-height:1.5;margin:6px 0 12px;font-size:clamp(12px,2.4vw,14px)}
+button{border:1px solid #334b61;border-radius:10px;background:#16273a;color:inherit;padding:10px;font:600 14px system-ui;cursor:pointer;touch-action:manipulation;user-select:none}button:focus-visible,select:focus-visible{outline:2px solid #75efd1;outline-offset:3px}button:hover{border-color:#65eed2}button:disabled{opacity:.55;cursor:default}button:active{transform:translateY(2px)}#go{background:#75efd1;color:#061a21;border:0}
+#veil{align-content:center;grid-template-columns:minmax(0,1fr);justify-items:stretch}
+#difficultyPanel{margin:0 0 10px;display:grid;gap:6px;max-width:100%;text-align:left}
+#difficultyPanel[hidden]{display:none}
+#difficultyPanel label{letter-spacing:.6px}
+#difficulty{width:100%;border:1px solid #476278;border-radius:8px;padding:8px;background:#16273a;color:inherit;font:600 14px system-ui}
+#difficultyHint{margin:0;color:#b9cddd;font:12px/1.35 system-ui}
+#activeDifficulty{color:#65eed2;letter-spacing:.3px;margin-top:8px}
+@media(max-width:420px){#veil{padding:8px}#difficulty{padding:6px;font-size:12px}#difficultyHint{font-size:11px}#difficultyPanel{gap:4px;margin-bottom:8px}}
+aside{display:flex;flex-direction:column;gap:12px}article{padding:clamp(8px,2.5vw,17px);border:1px solid #2c4157;border-radius:14px;background:#101d2ee6}strong{font:700 clamp(19px,4vw,32px) monospace;display:block;margin:4px 0 10px}#power{color:#ffcd70}progress{width:100%;accent-color:#ffc568;height:8px;display:block}#preview{max-width:145px;margin:auto}footer{display:flex;gap:6px;margin-top:12px}footer button{flex:1;font-size:20px}footer button:last-child{flex:1.6;color:#75efd1}#keys{font:13px/1.8 monospace;color:#a6bad1}#pause{font-size:12px}
+@media(min-width:650px){main.game-view{width:min(620px,max(390px,calc((100vh - 135px)*.87)))}}
+@media(max-width:540px),(max-height:680px){#keys{display:none}aside{gap:7px}article p{margin-bottom:0}label{font-size:10px;letter-spacing:.6px}strong{margin-bottom:4px}}
+
+/* The menu is a console in the same visual language as the game. */
+.screen{width:100%}.menu-head{padding:10px 0 18px;border-bottom:1px solid #2c4157;margin-bottom:16px}
+.menu-head h1{font-size:clamp(24px,6vw,42px);letter-spacing:-1.5px}
+.menu-head p{margin:4px 0 0}.eyebrow{letter-spacing:2px;color:#75efd1}
+.menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.menu-card{display:flex;flex-direction:column;align-items:flex-start;min-height:180px;padding:20px;text-align:left;background:linear-gradient(145deg,#1c344b,#101d2e);border-color:#48647b}
+.menu-card b{font-size:clamp(19px,4vw,25px);margin:14px 0 6px}
+.menu-card span{line-height:1.45;color:#bbcadc;font-weight:400;font-size:13px}
+.menu-card .cta{margin-top:auto;padding-top:16px;color:#75efd1;font:bold 12px monospace}
+.menu-card .icon{color:#ffcd70;font:24px/1 monospace}
+.menu-select{display:flex;gap:12px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.menu-select label{min-width:100px}.menu-select select{flex:1;min-width:130px}
+select{max-width:100%;border:1px solid #476278;border-radius:8px;padding:10px;background:#16273a;color:inherit;font:600 14px system-ui}
+#setHint{font-size:12px;color:#a6bad1;flex-basis:100%}#menuHint{color:#bbcadc;font-size:12px;flex-basis:100%}
+.menu-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.menu-note{display:flex;justify-content:space-between;gap:14px;color:#9eb2c8;font:12px/1.5 monospace;margin:14px 0}
+#guideGrid,#statsGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.shape-card canvas{max-width:120px;margin:4px auto}.shape-card h3,.stat-card h3{margin:5px 0;font-size:15px}
+.shape-card p{margin:3px 0}.shape-card small{letter-spacing:.5px}
+.stat-card .rec{color:#ffcd70;font:700 23px monospace;margin:5px 0}
+.stat-card dl{display:grid;grid-template-columns:1fr auto;gap:5px 8px;font-size:12px;margin:10px 0 0}
+.stat-card dt{color:#9eb2c8}.stat-card dd{margin:0;text-align:right;font-family:monospace}
+#statsSummary{margin:0 0 12px}#recentGames{display:grid;gap:7px}.recent-row{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;font-size:13px}.recent-row b{color:#ffcd70}.recent-row p{margin:0;font-size:12px}.stat-card{overflow-wrap:anywhere}.setting{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px}
+.setting h3{margin:0 0 4px;font-size:16px}.setting p{margin:0}.setting input{accent-color:#75efd1;width:24px;height:24px;flex-shrink:0}
+#storageNotice{color:#ffcd70}.backBtn{white-space:nowrap}.game-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.game-actions button{font-size:12px;padding:8px}.game-header h1{font-size:clamp(16px,3vw,24px)}
+.mini-controls{display:grid;gap:5px}.mini-controls button{font-size:12px;padding:7px}.subheading{margin-top:18px}
+@media(max-width:540px){.menu-grid{grid-template-columns:1fr}.menu-card{min-height:144px;padding:15px}.menu-links{grid-template-columns:1fr 1fr}.menu-links button:last-child{grid-column:span 2}#guideGrid,#statsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.menu-note{flex-wrap:wrap}.game-header h1{font-size:16px}.game-actions button{padding:6px}footer button{padding:8px 0;min-width:0}}
+@media(max-width:360px){#statsGrid{grid-template-columns:1fr}.game-header{gap:4px}.game-actions{max-width:95px}.game-actions button{padding:5px 6px}}
+
+:root{color-scheme:dark;--teal:#75efd1;--gold:#ffcd70;--steel:#48647b}
+body{background:radial-gradient(ellipse at 42% 65%,#163048,#080f1c 68%);background-attachment:fixed}
+.career-hero{position:relative;overflow:hidden;isolation:isolate;width:100%;display:flex;flex-direction:column;text-align:left;align-items:flex-start;gap:8px;min-height:168px;background:linear-gradient(115deg,#203f50 0%,#13263a 55%,#0b1726);padding:20px;margin-bottom:12px;border-color:#548a92}
+.career-hero strong{font:700 clamp(24px,5vw,36px) system-ui;margin:0;color:#eaf4fc}.career-hero span:not(.hero-orbit){z-index:1}.career-hero span:not(.hero-meta):not(.hero-orbit){max-width:560px;font-size:13px;font-weight:400;color:#bbcadc}.career-hero .hero-meta{color:var(--gold);font:700 11px monospace;letter-spacing:1.6px}.career-hero .cta{color:var(--teal)!important;font:700 12px monospace!important;margin-top:auto}.hero-orbit{position:absolute;z-index:-1;background:radial-gradient(circle,#ffaa63 0,#e68b44 2%,transparent 3%,transparent 21%,#75efd1 22%,transparent 23%,transparent 35%,#62a7be 36%,transparent 37%);width:340px;height:340px;right:-95px;top:-75px;transform:rotate(-25deg) scaleY(.55);opacity:.45}
+.station-panel{padding:10px;overflow:hidden}.station-art{border-radius:11px;overflow:hidden;background:#080f1c}.station-art svg{width:100%;height:auto;display:block}.station-info{display:grid;grid-template-columns:1fr minmax(110px,30%);gap:10px;padding:12px 8px 0}.station-info b{font:700 clamp(22px,5vw,30px) monospace;color:var(--gold);display:block;margin-top:8px}.station-info p{margin:4px 0}.station-progress strong{color:var(--teal);font-size:clamp(20px,4vw,27px);margin:7px 0}.station-part,.equipment-art{opacity:0;transition:opacity .5s}
+#stationArt[data-stage="1"] .part-1,#stationArt[data-stage="2"] :is(.part-1,.part-2),#stationArt[data-stage="3"] :is(.part-1,.part-2,.part-3),#stationArt[data-stage="4"] :is(.part-1,.part-2,.part-3,.part-4),#stationArt[data-stage="5"] .station-part{opacity:1}
+#stationArt:not([data-reserve="0"]) .art-reserve,#stationArt:not([data-cool="0"]) .art-cool,#stationArt:not([data-vent="0"]) .art-vent{opacity:1}
+.furnace{animation:furnace 3s ease-in-out infinite}@keyframes furnace{50%{opacity:.64}}
+@media(prefers-reduced-motion:reduce){.furnace{animation:none}.station-part,.equipment-art{transition:none}}
+/* Station dispatch: optional logistics console; scoped away from the board. */
+.dispatch-desk{margin:12px 0;border:1px solid #446878;border-radius:12px;background:#102234;color:#dbe8f5}
+.dispatch-desk summary{cursor:pointer;padding:12px 14px;min-height:44px;font-weight:700;color:#9be7d5}
+.dispatch-desk summary small{display:inline-block;margin-left:9px;color:#bdcfe0;letter-spacing:0;font:500 12px system-ui}
+.dispatch-console{padding:0 14px 14px}.dispatch-console p{line-height:1.45}.dispatch-console select{width:100%;min-height:44px;max-width:100%}
+.dispatch-telemetry{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}.dispatch-desk .ds-chip{margin:0;padding:5px 8px;border:1px solid #426075;border-radius:6px;font:600 12px/1.35 system-ui;color:#b9cddd}.dispatch-desk .ds-chip.ds-good{border-color:#467a71;color:#96efce}.dispatch-desk .ds-chip.ds-warn{color:#ffcd83;border-color:#946435}
+.dispatch-desk .machine{display:grid;grid-template-columns:minmax(0,1fr) 44px 24px 44px;align-items:center;gap:5px;border-top:1px solid #315062;padding:4px 0}.machine .ds-formula{display:block;color:#9fb4c9;font:12px/1.4 system-ui;margin:2px 0}.dispatch-desk button{min-height:44px}.machine button{padding:4px;font-size:19px;touch-action:manipulation}.machine output{font:bold 17px monospace;text-align:center}.dispatch-desk #dispatchAssess,.dispatch-desk #dispatchNotice{color:#ffd590;min-height:1.3em}#dispatchBrief{color:#dbe8f5}
+
+.current-order{margin-top:12px;border-color:#527f87}.current-order h2{margin-top:9px}.order-actions{display:flex;flex-wrap:wrap;gap:8px}.primary{background:var(--teal);color:#061a21;border:0}.danger-btn{border-color:#9c593f;color:#ffbc9b}#careerNotice,#transferNotice{font-size:12px;color:#ffcd70;margin:8px 0 0}
+#equipmentList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.equipment-card{display:flex;flex-direction:column}.equipment-card h3{margin:8px 0 2px;font-size:16px}.equipment-card p{flex:1}.equipment-card button{font-size:12px;text-align:left}
+#contractList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sector-card p{margin:5px 0 10px}.contract-row{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:6px;align-items:center;font-size:12px;padding:9px 5px;border-top:1px solid #2c4157}.contract-index{color:#9eb2c8;font:700 12px monospace}.contract-state{font-size:10px;text-transform:uppercase;color:#9eb2c8}.contract-details{grid-column:2/-1;font:11px system-ui;letter-spacing:0;text-transform:none;color:#bbcadc}.contract-row.current{background:#75efd112;color:var(--teal)}.contract-row.done .contract-index,.contract-row.done .contract-state{color:var(--teal)}.contract-row.locked{opacity:.68}
+.achievements{margin-top:12px}.achievements p{color:var(--gold);margin:6px 0 0}.career-bottom{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px}.game-header h1{overflow-wrap:anywhere}#points,#power,#record{overflow-wrap:anywhere}#careerHud p{font-size:11px;margin:6px 0;overflow-wrap:anywhere}#careerHud{border-color:#496b75}#careerGoals{color:#eaf4fc}#dangerNotice{color:#ffb36b}.danger{border-color:#ef985f!important;box-shadow:0 0 18px #f38e493e!important}
+#equipmentControls{margin-top:9px;padding:9px;border:1px solid #2c4157;border-radius:12px;background:#101d2e}#equipmentControls p{margin:0 0 6px;font-size:12px}#equipmentControls button{font-size:12px;flex:1}#gameScreen:has(#careerHud:not([hidden])) #keys{display:none}#gameScreen:has(#careerHud:not([hidden])) aside{gap:7px}#gameScreen:has(#careerHud:not([hidden])) aside article{padding:clamp(7px,1.7vw,12px)}
+@media(max-width:540px){#contractList,#equipmentList{grid-template-columns:1fr}.station-info{padding:8px 3px 0}.career-hero{padding:14px}.contract-row{font-size:13px}.career-hero .hero-orbit{opacity:.2}}
+/* Operator handset: portrait telemetry above the mould, landscape split thumb stations. */
+#fieldSlot{display:contents}#touchDeck{align-items:stretch}
+#touchLeft,#touchRight{display:flex;gap:6px;min-width:0}#touchLeft{flex:2}#touchRight{flex:3}
+#touchDeck button{position:relative;display:grid;place-content:center;justify-items:center;gap:1px;flex:1;min-width:0;line-height:1.04;touch-action:none;-webkit-touch-callout:none}
+#touchDeck button[data-a=f]{color:#ffdc91;border-color:#805f38;background:#302a23}
+#touchDeck button[data-a=t]{color:#a7f1dc}#touchDeck button.held{background:#356459;border-color:#75efd1}
+#touchDeck .key-cap{font:600 10px/1.1 system-ui;letter-spacing:0;color:#b9cbda}
+#touchDeck .key-glyph{font:700 24px/1 system-ui}
+#touchConfig,.play-tip,#stickPad,#touchHint{display:none}
+#touchDialog{color:#eaf4fc;background:#101d2e;border:1px solid #53758c;border-radius:16px;padding:17px;width:min(380px,92vw);max-height:85vh;max-height:85dvh;overflow:auto;box-shadow:0 12px 50px #0009}
+#touchDialog::backdrop{background:#050a14b3}
+#touchDialog header{margin:0 0 12px}#touchDialog h2{margin:0}
+#touchDialog label,#touchCfg label{padding-bottom:4px}#touchDialog select,#touchCfg select{width:100%;margin-bottom:4px}
+#touchDialog .quick-flags{display:flex;gap:8px}#touchDialog .quick-flags button{min-height:44px;flex:1}
+#touchDialog p,#touchCfg p{margin:3px 0 10px}#touchDialog #touchClose{margin-top:12px;width:100%;min-height:44px}
+#touchCfg{margin-bottom:8px}#touchCfg strong{font:700 16px system-ui;margin:0 0 7px}
+#touchDialog select,#touchCfg select{min-height:44px}
+#stickPad{position:relative;align-items:center;justify-content:center;flex:1;min-width:0;min-height:64px;touch-action:none;user-select:none;-webkit-user-select:none;border:1px solid #416079;border-radius:18px;background:radial-gradient(ellipse at 50% 50%,#213e4d,#101c2c 80%);box-shadow:inset 0 2px 6px #0005;color:#92b3c2;font:bold 16px monospace}
+#stickPad::before{content:'‹';position:absolute;left:9px}#stickPad::after{content:'›';position:absolute;right:9px}
+#stickKnob{display:grid;place-items:center;z-index:1;pointer-events:none;width:36px;height:36px;border-radius:50%;border:1px solid #7dafa9;background:radial-gradient(circle at 30% 26%,#426568,#244146 70%);box-shadow:0 2px 3px #070d18;color:#c5e7db;font-size:15px;transform:translate(var(--jx,0px),var(--jy,0px))}
+#stickKnob::after{content:'↓'}
+@media (max-width:680px),(max-height:570px) and (max-width:1100px),(pointer:coarse) and (max-width:1200px){
+  body{min-height:100vh;min-height:100svh}
+  main:not(.game-view){width:min(94vw,760px);padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}
+  main:not(.game-view) button,main:not(.game-view) select{min-height:44px}
+  .menu-head{padding-bottom:10px;margin-bottom:10px}.menu-select{margin-bottom:8px}.menu-card{min-height:104px;gap:3px;padding:12px}.menu-card b{margin:0}.menu-card .cta{padding-top:5px}
+  .menu-head h1{font-size:clamp(22px,6vw,32px)}.career-hero{min-height:142px}
+  #touchConfig{display:inline-block}body:has(main.game-view){overflow:hidden;overscroll-behavior:none;display:block}
+  main.game-view{margin:0 auto;width:100%;max-width:1200px;padding:max(4px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));height:100vh;height:100dvh}
+  #gameScreen{height:100%;min-height:0;display:grid;grid-template-areas:'head' 'hud' 'well' 'equipment' 'deck';grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:4px}
+  #gameScreen>section{display:contents}#gameScreen .game-header{grid-area:head;min-width:0;margin:0;gap:4px}
+  #gameScreen .game-header>div:first-child{min-width:0}#gameScreen #gameLabel{font-size:9px;letter-spacing:.5px;line-height:1.2}
+  #gameScreen .game-header h1{font-size:15px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0}
+  #gameScreen .game-actions{flex-wrap:nowrap;max-width:none;gap:3px}#gameScreen .game-actions button{min-height:44px;min-width:44px;padding:4px 7px;font-size:11px}
+  #fieldSlot{grid-area:well;display:grid;place-items:center;container-type:size;min-width:0;min-height:0}
+  #well{position:relative;aspect-ratio:3/5;height:100%;width:auto;max-width:100%;align-self:center;justify-self:center;min-height:0;min-width:0;border:0;border-radius:8px;outline:1px solid #4d6976;box-shadow:0 4px 16px #0006}
+  @supports (width:1cqw){#well{width:min(100cqw,60cqh);height:auto}}
+  #well.danger{outline:2px solid #e99154}#well #board{height:100%;width:100%;touch-action:none;-webkit-user-select:none;user-select:none}
+  #veil{overflow:auto;overscroll-behavior:contain}
+  #gameScreen aside{grid-area:hud;display:grid;grid-template-columns:1fr .8fr 1.15fr;gap:4px;align-content:start;min-width:0}
+  #gameScreen aside>article{min-width:0;padding:4px 7px;border-radius:8px;align-self:stretch}
+  #gameScreen aside label{font:700 9px/1 monospace;letter-spacing:.65px}#gameScreen aside :is(#power,#points){font:700 clamp(15px,4vw,24px)/1 monospace;margin:4px 0 0}
+  #gameScreen #record,#gameScreen #recordLabel,#gameScreen #activeDifficulty{display:none}
+  #gameScreen #stats{margin:2px 0 0;font:10px/1.1 system-ui}#gameScreen #preview{max-width:70px;width:100%;height:28px;object-fit:contain}
+  #gameScreen #prog,#gameScreen #careerGauge,#gameScreen .mini-controls,#gameScreen #keys{display:none}
+  #gameScreen aside #careerHud{grid-column:1/-1;display:flex;flex-wrap:wrap;column-gap:5px;align-items:center;padding:3px 6px}
+  #careerHud>label{display:none}#gameScreen #careerHud p{margin:0;font:11px/1.15 system-ui}
+  #gameScreen #careerHud #dangerNotice{font-size:10px}
+  #equipmentControls{grid-area:equipment;margin:0;padding:2px;border-radius:8px}#equipmentControls .order-actions{gap:3px}
+  #equipmentControls #reserveState{font:10px/1.15 system-ui;margin:1px 3px}#equipmentControls button{min-height:44px;padding:3px;font-size:11px}
+  #touchDeck{grid-area:deck;display:flex;gap:9px;margin:0;min-width:0}
+  #touchDeck button{min-height:50px;padding:2px 3px;border-radius:11px}
+  #touchLeft,#touchRight{gap:4px}
+  #gameScreen[data-control=hybrid] #touchLeft{display:none}
+  #gameScreen[data-control=hybrid] #touchRight{flex:1}
+  #gameScreen[data-control=hybrid] #touchHint{display:grid;place-content:center;flex:.88;align-self:stretch;min-height:50px;padding:3px;touch-action:none;user-select:none;-webkit-user-select:none;border:1px dashed #5d8f93;border-radius:12px;background:linear-gradient(130deg,#223d46,#152b36);color:#abebd9;white-space:pre-line;text-align:center;font:700 11px/1.35 system-ui}
+  #touchHint{color:#a4bbcb;font:10px/1.25 system-ui;padding:1px 3px}
+  #gameScreen[data-control=gesture] :is(#touchLeft,#touchRight){display:none}
+  #gameScreen[data-control=gesture] #touchHint{display:block;text-align:center;width:100%;padding:5px}
+  #gameScreen[data-control=stick] #stickPad{display:flex}
+  #gameScreen[data-control=stick] #touchLeft button,#gameScreen[data-control=stick] #touchRight [data-a=d]{display:none}
+  #gameScreen[data-control=stick] #touchLeft{flex:1.5}#gameScreen[data-control=stick] #touchRight{flex:1}
+}
+@media (orientation:landscape) and (max-height:570px) and (max-width:1200px),(orientation:landscape) and (pointer:coarse) and (max-width:1200px){
+  #gameScreen{grid-template-columns:minmax(0,1fr) min(60dvh,43vw) minmax(0,1fr);grid-template-areas:'head well hud' 'equipment well hud' 'move well act';grid-template-rows:auto minmax(0,1fr) auto;gap:5px}
+  #gameScreen .game-header{align-self:start;display:block}#gameScreen .game-header h1{font-size:14px;white-space:normal}
+  #gameScreen .game-actions{margin-top:3px;flex-wrap:wrap;justify-content:start}#gameScreen .game-actions button{padding:3px 5px}
+  #gameScreen aside{align-self:start;grid-template-columns:1.05fr .95fr}#gameScreen aside>article:nth-child(3){grid-column:1/-1}
+  #gameScreen #recordLabel{display:inline-block;font-size:9px;margin-top:3px}#gameScreen #record{display:inline-block;font:700 11px/1 monospace}
+  #gameScreen #equipmentControls{align-self:end}#equipmentControls .order-actions{gap:2px;flex-wrap:wrap}#equipmentControls button{flex:1 1 43%;font-size:10px;overflow-wrap:anywhere}
+  #touchDeck{display:contents}#touchLeft{grid-area:move}#touchRight{grid-area:act}#touchHint{grid-area:move}
+  #gameScreen[data-control=hybrid] #touchHint{align-self:end}#gameScreen[data-control=gesture] #touchHint{align-self:end;text-align:left}
+  #touchDeck button{min-height:51px}#touchLeft,#touchRight{align-self:end}
+}
+@media (max-width:340px){#gameScreen .game-actions button{font-size:10px;padding:2px 4px}#gameScreen .game-header h1{font-size:13px}}
+@media(max-height:300px),(max-width:275px){body:has(main.game-view){overflow:auto}main.game-view{min-height:300px;min-width:260px}}
+@media(orientation:landscape) and (max-height:460px){
+ #touchDialog[open]{width:min(580px,94vw);max-height:94dvh;padding:10px 14px;display:grid;grid-template-columns:1.2fr 1fr;grid-template-areas:'head head' 'label flags' 'scheme flags' 'help note' 'close close';gap:3px 13px;align-items:center}
+ #touchDialog header{grid-area:head;margin:0}#touchDialog label{grid-area:label;padding:0}
+ #touchDialog select{grid-area:scheme;margin:0}#touchDialog .quick-flags{grid-area:flags;gap:4px}
+ #touchDialog #liveHelp{grid-area:help}#touchDialog p:not([id]){grid-area:note}#touchDialog p{margin:0;font:12px/1.3 system-ui}
+ #touchDialog #touchClose{grid-area:close;margin-top:3px}
+}
+@media(orientation:landscape) and (max-height:570px) and (max-width:1200px),(orientation:landscape) and (pointer:coarse) and (max-width:1200px){
+ #gameScreen[data-control=hybrid] #touchHint{min-height:clamp(58px,27dvh,125px)}
+ #gameScreen:has(#equipmentControls:not([hidden]))[data-control=hybrid] #touchHint{min-height:clamp(50px,17dvh,94px)}
+}
+@media(min-width:681px) and (hover:hover) and (max-height:820px) and (min-height:571px){
+ main.game-view{padding:6px 0}
+ #gameScreen .game-header{margin-bottom:6px}
+ #gameScreen aside{gap:4px}#gameScreen aside>article{padding:5px 8px}#gameScreen aside strong{font-size:21px;margin:2px 0}#gameScreen aside p{font-size:11px;line-height:1.2;margin:3px 0}
+ #gameScreen #preview{max-width:96px}#gameScreen #keys{font:11px/1.35 monospace}#gameScreen .mini-controls{gap:3px}#gameScreen .mini-controls button{padding:4px}
+ #gameScreen #touchDeck{margin-top:5px}#gameScreen #touchDeck button{padding:4px}
+}
+@media(min-width:681px) and (hover:hover) and (max-height:820px) and (min-height:571px){
+ main.game-view:has(#careerHud:not([hidden])){--desktop-well-base:min(620px,max(390px,calc((100vh - 135px)*.87)));width:min(94vw,calc(var(--desktop-well-base) + 145px))}
+ #gameScreen:has(#careerHud:not([hidden]))>section{grid-template-columns:minmax(0,calc((var(--desktop-well-base) - clamp(9px,3vw,22px)) * .65517)) minmax(0,1fr)}
+ #gameScreen:has(#careerHud:not([hidden])) aside{gap:4px}
+ #gameScreen:has(#careerHud:not([hidden])) aside>article{padding:4px 8px}
+ #gameScreen:has(#careerHud:not([hidden])) .mini-controls{grid-template-columns:1fr 1fr}
+ #equipmentControls:not([hidden]){display:flex;align-items:center;gap:8px;margin-top:3px;padding:4px 7px}
+ #equipmentControls p{max-width:90px;font:11px/1.1 system-ui;margin:0}
+ #equipmentControls .order-actions{flex:1;gap:4px}
+ #equipmentControls button{padding:4px;line-height:1.15;min-height:28px}
+}
+/* Levels: an industrial chart. Only the Levels panel and its entry are styled here. */
+#openLevels{position:relative;display:flex;align-items:center;text-align:left;width:100%;padding:14px 18px;gap:14px;margin-bottom:12px;background:linear-gradient(103deg,#213f47,#122432 78%);border-color:#506d6e}
+#openLevels .lv-route-icon{font:700 23px/1 monospace;color:#ffd077}#openLevels b{font-size:18px}#openLevels small{margin-top:4px;letter-spacing:.4px;text-transform:none;color:#b8cad0;font:13px system-ui}#openLevels .lv-arrow{margin-left:auto;color:#9be9d2}
+#levelsScreen .level-brief{display:flex;align-items:center;gap:18px;padding:16px;background:linear-gradient(120deg,#132c36,#102333 64%);border-color:#47807a}
+.level-art{width:min(26%,148px);flex:none}.level-art canvas{border:1px solid #3c6170;border-radius:8px}.level-art small{text-align:center;letter-spacing:.6px;font-size:9px;margin-top:5px}
+.level-brief-text{min-width:0}.level-brief-text h2{margin:4px 0}.level-brief-text b{font-size:14px;color:#ffcf77}.level-brief-text p{margin:5px 0 8px}#levelRating{font-size:12px;color:#b7c8ce}#levelStart{min-height:44px}
+.level-map-head{display:flex;justify-content:space-between;margin:16px 0 8px;align-items:baseline;gap:8px;flex-wrap:wrap}.level-map-head span{font:12px monospace;color:#a6c4cd}
+.level-zone{margin-bottom:7px}.level-zone small{color:#a7bac8;font-size:10px;letter-spacing:1px;margin:6px 0}
+.level-nodes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.level-node{display:grid;gap:4px;text-align:left;font:600 13px/1.2 system-ui;min-height:52px;padding:7px 8px;overflow-wrap:anywhere;align-content:center}
+.level-node span{color:#a8b7c6;font:11px monospace}.level-node[aria-pressed=true]{border-color:#78e1be;background:#20403f}.level-node[aria-pressed=true] span{color:#96edd2}.level-node:disabled{opacity:.57}
+#levelRetry{margin-top:8px;background:#1a3342}.lv-status{color:#f9c975}
+@media(max-width:500px){#levelsScreen .level-brief{gap:10px;padding:11px}.level-art{width:min(24%,90px)}.level-art small{letter-spacing:0;font-size:8px}.level-nodes{grid-template-columns:repeat(2,minmax(0,1fr))}.level-node{min-height:44px;padding:6px 9px}.level-map-head{margin-top:12px}}
+
+</style>
+<main id="app">
+<div id="menuScreen" class="screen">
+ <header class="menu-head"><div><small class="eyebrow">◈ &nbsp; ORBIT / 20 · ПУЛЬТ ЛИТЕЙНОЙ</small><h1>Орбитальная литейная</h1><p>Собирай сплошные ряды. Выплавляй золотые ядра.</p></div></header>
+ <article class="menu-select"><label for="menuDifficulty">Сложность</label><select id="menuDifficulty" aria-describedby="menuHint"><option value="easy">Лёгкая</option><option value="normal">Нормальная · v0.1</option><option value="hard">Сложная</option></select><label for="menuSet">Фигуры</label><select id="menuSet" aria-describedby="setHint"><option value="industrial">Промышленный · 9</option><option value="classic">Классический · 7</option><option value="mixed">Смешанный · 16</option></select><span id="menuHint"></span><span id="setHint"></span></article>
+ <button id="openCareer" class="career-hero"><span class="hero-meta">✦ &nbsp; КАМПАНИЯ / 20 КОНТРАКТОВ</span><strong>Карьера литейной</strong><span>От одинокой печи на орбите до промышленной верфи. Добывай ядра, выполняй заказы, развивай станцию.</span><span id="menuCareerProgress" class="cta">Перейти на станцию →</span><span class="hero-orbit" aria-hidden="true"></span></button>
+ <button id="openLevels"><span class="lv-route-icon" aria-hidden="true">⌁</span><span><b>Уровни</b><small>12 участков: от первого ковша до пуска дока</small></span><span class="lv-arrow" aria-hidden="true">→</span></button>
+ <div class="menu-grid">
+  <button id="launchShift" class="menu-card"><span class="icon">✦</span><b>Смена</b><span>Достигни заданного числа ядер. Классический режим.</span><span class="cta" id="shiftCta">Начать смену →</span></button>
+  <button id="launchEndless" class="menu-card"><span class="icon">∞</span><b>Бесконечная</b><span>Без лимита по ядрам. Играй до заполнения отсека.</span><span class="cta">Начать →</span></button>
+ </div>
+ <div class="menu-links"><button id="openGuide">◫ &nbsp; Фигуры</button><button id="openStats">▥ &nbsp; Статистика</button><button id="openSettings">⚙ &nbsp; Настройки</button></div>
+ <div class="menu-note"><span>9 × 15 · 16 форм · 3 набора</span><span>OFFLINE / v2.0</span></div>
+</div>
+<div id="careerScreen" class="screen" hidden>
+ <header class="menu-head"><div><small>◈ ORBIT / КАРЬЕРА</small><h1>Промышленная орбита</h1><p>Командный центр станции</p></div><button id="backCareer" class="backBtn">← Меню</button></header>
+ <article class="station-panel">
+  <div class="station-art">
+   <svg id="stationArt" viewBox="0 0 760 310" role="img" aria-label="Орбитальная станция, модули открываются при развитии" data-stage="0" data-reserve="0" data-cool="0" data-vent="0">
+    <defs>
+     <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#426279"/><stop offset=".45" stop-color="#1b3146"/><stop offset="1" stop-color="#0b1726"/></linearGradient>
+     <linearGradient id="solar" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#237d9a"/><stop offset="1" stop-color="#143a57"/></linearGradient>
+     <radialGradient id="planet"><stop stop-color="#435b7b"/><stop offset=".65" stop-color="#23364f"/><stop offset="1" stop-color="#142437"/></radialGradient>
+     <radialGradient id="furnaceGlow"><stop stop-color="#fff5bb"/><stop offset=".35" stop-color="#ffce71"/><stop offset=".75" stop-color="#f16f46"/><stop offset="1" stop-color="#b84930" stop-opacity=".2"/></radialGradient>
+     <pattern id="stars" width="79" height="73" patternUnits="userSpaceOnUse"><circle cx="11" cy="12" r="1" fill="#b8d2ea" opacity=".8"/><circle cx="58" cy="43" r=".7" fill="#80b7d5"/><circle cx="34" cy="62" r=".55" fill="#fff"/></pattern>
+     <pattern id="solarGrid" width="16" height="14" patternUnits="userSpaceOnUse"><rect width="15" height="13" rx="1" fill="url(#solar)" stroke="#4f90ad" stroke-width=".5"/></pattern>
+     <pattern id="hazard" width="12" height="12" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><rect width="6" height="12" fill="#cf9848"/><rect x="6" width="6" height="12" fill="#182b3c"/></pattern>
+    </defs>
+    <rect width="760" height="310" rx="18" fill="#080f1c"/><rect width="760" height="310" fill="url(#stars)" opacity=".55"/>
+    <circle cx="690" cy="270" r="142" fill="url(#planet)" stroke="#54718c" stroke-width="2"/><ellipse cx="695" cy="270" rx="181" ry="34" fill="none" stroke="#7193ac" stroke-width="4" opacity=".25" transform="rotate(-20 695 270)"/>
+    <ellipse cx="380" cy="160" rx="310" ry="110" fill="none" stroke="#37596e" stroke-dasharray="4 8" opacity=".6" transform="rotate(-12 380 160)"/>
+    <g stroke="#6b8495" stroke-width="2" fill="url(#metal)">
+     <path d="M288 151H472V169H288Z"/><rect x="336" y="106" width="88" height="108" rx="15"/><rect x="354" y="78" width="52" height="28" rx="4"/><rect x="354" y="214" width="52" height="20" rx="4"/><path d="M360 78V56H400V78" fill="none"/>
+     <rect x="300" y="139" width="36" height="43" rx="5"/><rect x="424" y="139" width="36" height="43" rx="5"/>
+     <path d="M380 56V39M369 39H391M380 234V252" fill="none"/>
+     <rect x="360" y="123" width="40" height="74" rx="15" fill="#0b1828"/><ellipse class="furnace" cx="380" cy="160" rx="15" ry="29" fill="url(#furnaceGlow)" stroke="#ffd170"/>
+     <rect x="344" y="114" width="72" height="8" fill="url(#hazard)" stroke="none"/><rect x="344" y="200" width="72" height="7" fill="url(#hazard)" stroke="none"/>
+     <g class="station-part part-1"><rect x="195" y="144" width="95" height="30" rx="5"/><rect x="165" y="124" width="64" height="70" rx="8"/><rect x="180" y="135" width="32" height="12" fill="#75efd1"/><path d="M165 159H143V181H160" fill="none"/></g>
+     <g class="station-part part-2"><rect x="470" y="145" width="94" height="29" rx="5"/><rect x="544" y="117" width="58" height="86" rx="9"/><rect x="552" y="128" width="42" height="12" fill="#65eed2"/><circle cx="573" cy="170" r="21" fill="#18374a"/></g>
+     <g class="station-part part-3"><path d="M380 58H262V92M380 58H498V92" fill="none" stroke-width="6"/><rect x="214" y="79" width="96" height="34" rx="3" fill="url(#solarGrid)"/><rect x="450" y="79" width="96" height="34" rx="3" fill="url(#solarGrid)"/><rect x="236" y="208" width="64" height="28" rx="4"/><rect x="460" y="208" width="64" height="28" rx="4"/></g>
+     <g class="station-part part-4"><ellipse cx="380" cy="160" rx="242" ry="90" fill="none" stroke="#547b94" stroke-width="9"/><path d="M140 160H117M620 160H643M380 70V56M380 250V266" fill="none" stroke-width="6"/><rect x="111" y="145" width="27" height="30" rx="5"/><rect x="620" y="145" width="32" height="30" rx="5"/></g>
+     <g class="station-part part-5"><ellipse cx="380" cy="160" rx="270" ry="114" fill="none" stroke="#9be3da" stroke-width="3"/><path d="M100 188l-40 20 24 6 36-9 10-13zM605 89l49-22-9 14-26 24z" fill="#b9cddd"/><circle cx="380" cy="46" r="6" fill="#ffd170"/><circle cx="380" cy="274" r="6" fill="#ffd170"/></g>
+     <g class="equipment-art art-reserve"><path d="M323 122L309 105H283V118H309L323 132Z" fill="#75efd1"/></g>
+     <g class="equipment-art art-cool"><rect x="400" y="90" width="12" height="44" rx="3" fill="#65c8ff"/><rect x="420" y="90" width="12" height="44" rx="3" fill="#65c8ff"/></g>
+     <g class="equipment-art art-vent"><path d="M408 205L439 232H465V244H435L408 220Z" fill="#ffc568"/></g>
+    </g>
+    <g fill="#9eb2c8" font-family="monospace" font-size="12"><text x="20" y="24">ORBITAL FOUNDRY / STATION</text><text x="20" y="292">● &#160; TELEMETRY ONLINE</text><text x="590" y="24">SECTOR MAP</text></g>
+   </svg>
+  </div>
+  <div class="station-info"><div><small id="careerStage"></small><b id="careerCredits">0 кр.</b><p id="careerStatus"></p></div><div class="station-progress"><label>Контракты</label><strong id="careerProgress">0 / 20</strong><progress id="careerBar" max="20" value="0"></progress></div></div>
+ </article>
+ <article class="current-order"><small>ПРОИЗВОДСТВЕННЫЙ ЗАКАЗ</small><h2 id="careerCurrent"></h2><p id="careerBrief"></p><div class="order-actions"><button id="careerStart" class="primary">Начать контракт</button><button id="careerResume" class="primary" hidden>Продолжить партию</button><button id="careerAbandon" hidden>Прервать</button><button id="careerFree" class="primary" hidden>Свободное производство</button></div><p id="careerNotice"></p></article>
+ <details id="dispatchDesk" class="dispatch-desk">
+  <summary><span>◈ Диспетчерская верфи</span><small id="dispatchStatus">Необязательные поставки</small></summary>
+  <div class="dispatch-console">
+   <p id="dispatchIntro">Верфь получает заказы на готовые детали. Назначай партии установкам, чтобы отгрузить груз в пределах запаса руды и энергии. Кредиты и оборудование карьеры не расходуются.</p>
+   <button id="dispatchRecover" class="danger-btn" hidden>Сбросить только испорченные планы</button>
+   <div id="dispatchDashboard" hidden>
+    <label for="dispatchRoute">Маршрут снабжения</label><select id="dispatchRoute"></select>
+    <p id="dispatchBrief"></p>
+    <div class="dispatch-telemetry" id="dispatchStock"></div>
+    <div id="dispatchRecipes"></div>
+    <p id="dispatchAssess"></p><div class="order-actions"><button id="dispatchShip" class="primary">Отгрузить</button><button id="dispatchClear">Очистить план</button></div><p id="dispatchNotice" role="status" aria-live="polite"></p>
+   </div>
+  </div>
+ </details>
+ <h2 class="subheading">Расширение станции</h2><div id="equipmentList"></div>
+ <h2 class="subheading">Маршрут карьеры</h2><div id="contractList"></div>
+ <article class="achievements"><label>Достижения</label><p id="achievementList"></p></article>
+ <div class="career-bottom"><button id="careerExport">Экспорт сохранения</button><button id="careerReload" hidden>Загрузить новое сохранение</button><button id="careerReset" class="danger-btn">Сброс карьеры</button></div>
+</div>
+<div id="levelsScreen" class="screen" hidden>
+ <header class="menu-head"><div><small>◈ ORBIT / ИСПЫТАТЕЛЬНЫЙ ПОЛИГОН</small><h1>Маршрут плавки</h1><p>Двенадцать коротких участков. Здесь важнее точная укладка, чем длинная смена.</p></div><button id="backLevels" class="backBtn">← Меню</button></header>
+ <article class="level-brief" aria-labelledby="levelName"><div class="level-art"><canvas id="levelPreview" width="144" height="144" aria-label="Схема исходной заготовки, показана нижняя часть отсека"></canvas><small>СЕЧЕНИЕ ОТСЕКА</small></div>
+ <div class="level-brief-text"><small id="levelId"></small><h2 id="levelName"></h2><p id="levelBrief"></p><b id="levelTarget"></b><p id="levelRating"></p><button id="levelStart" class="primary">Начать участок</button></div></article>
+ <div class="level-map-head"><b>Карта маршрута</b><span id="levelCompletion"></span></div>
+ <div id="levelMap" aria-label="Выбор участка"></div><p id="levelNotice"></p>
+</div>
+<div id="guideScreen" class="screen" hidden>
+ <header class="menu-head"><div><small>◈ ORBIT / СБОРНИК</small><h1>Фигуры</h1><p>В каждой падающей фигуре одно золотое ядро. Найди форму в своём наборе и посмотри, куда она встанет.</p></div><button class="backBtn" id="backGuide">← Меню</button></header>
+ <article class="menu-select"><label for="guideSet">Набор фигур</label><select id="guideSet"><option value="industrial">Промышленный · 9</option><option value="classic">Классический · 7</option><option value="mixed">Смешанный · 16</option></select></article><div id="guideGrid"></div><p>Поворот на 90°. Призрак показывает место мгновенного сброса. Ядра засчитываются только при уничтожении ряда.</p>
+</div>
+<div id="statsScreen" class="screen" hidden>
+ <header class="menu-head"><div><small>◈ ORBIT / ЖУРНАЛ</small><h1>Статистика</h1><p>Итоги по каждому режиму и сложности.</p></div><button class="backBtn" id="backStats">← Меню</button></header>
+ <article class="menu-select"><label for="statsSet">Набор фигур</label><select id="statsSet"><option value="industrial">Промышленный · 9</option><option value="classic">Классический · 7</option><option value="mixed">Смешанный · 16</option></select></article><article id="statsSummary"></article><div id="statsGrid"></div><h2 class="subheading">Последние партии</h2><div id="recentGames"></div><p>Старые версии содержали только рекорды. Число сыгранных партий считается с v0.3.</p>
+</div>
+<div id="settingsScreen" class="screen" hidden>
+ <header class="menu-head"><div><small>◈ ORBIT / ПУЛЬТ</small><h1>Настройки</h1></div><button class="backBtn" id="backSettings">← Меню</button></header>
+ <article id="touchCfg"><strong>Сенсорный пульт</strong><label for="controlScheme">Схема управления</label><select id="controlScheme"><option value="hybrid">Гибрид</option><option value="buttons">Кнопки</option><option value="gesture">Жесты</option><option value="stick">Джойстик</option></select><p id="controlHelp"></p></article>
+ <article class="setting"><div><h3>Звук</h3><p>Сигналы игры и действий.</p></div><input id="soundSetting" type="checkbox" aria-label="Звук"></article>
+ <article class="setting"><div><h3>Призрак фигуры</h3><p>Пунктирная подсказка места падения. Не влияет на правила.</p></div><input id="ghostSetting" type="checkbox" aria-label="Призрак фигуры"></article>
+ <article class="setting"><div><h3>Фоновая музыка</h3><p>Тихие синтезированные орбитальные сигналы во время партии. Мастер-звук отключает и музыку.</p></div><input id="musicSetting" type="checkbox" aria-label="Фоновая музыка"></article>
+ <article><label>Перенос сохранений</label><p>Один JSON для карьеры, уровней, рекордов и управления. Можно перенести сохранение из v1.0. Перед заменой игра спросит подтверждение.</p><div class="order-actions"><button id="exportSave">Экспорт JSON</button><button id="importSave">Импорт JSON</button><input id="saveInput" type="file" accept=".json,application/json" hidden></div><p id="transferNotice"></p></article><p id="storageNotice"></p><p>Настройки, рекорды и статистика хранятся в этом браузере. Карьера сохраняет игровую партию; классические партии после закрытия не восстанавливаются.</p>
+</div>
+<div id="gameScreen" class="screen" hidden><header class="game-header"><div><small id="gameLabel">◈ ORBIT / СМЕНА</small><h1 id="gameTitle">Орбитальная литейная</h1></div><div class="game-actions"><button id="touchConfig" aria-haspopup="dialog" aria-controls="touchDialog">Пульт</button><button id="pause">Ⅱ Пауза</button><button id="exitGame">← Меню</button></div></header>
+<section><div id="fieldSlot"><div id="well"><canvas id="board" width="540" height="900" aria-label="Поле 9 на 15"></canvas><div id="veil"><h2 id="title">Первая смена</h2><p id="desc">Собирай сплошные ряды.</p><div id="difficultyPanel"><label for="difficulty">Сложность</label><select id="difficulty" aria-describedby="difficultyHint"><option value="easy" selected>Лёгкая</option><option value="normal">Нормальная · v0.1</option><option value="hard">Сложная</option></select><p id="difficultyHint"></p></div><button id="go">Начать смену</button><button id="levelRetry" hidden>↻ Повторить участок</button></div></div>
+</div><aside><article><label>Счёт</label><strong id="points">0</strong><label id="recordLabel">Рекорд режима</label><b id="record">0</b><small id="activeDifficulty">Лёгкая</small></article>
+<article><label>Следующий</label><canvas id="preview" width="300" height="180"></canvas></article>
+<article><label>Ядра ✦</label><strong id="power">0 / 8</strong><progress id="prog" max="8" value="0"></progress><p id="stats"></p></article>
+<article id="careerHud" hidden><label id="roundHudCaption">Контракт</label><p id="careerGoals"></p><progress id="careerGauge" max="100" value="0"></progress><p id="careerTurns"></p><p id="dangerNotice"></p></article>
+<div id="keys">← → &nbsp;Движение<br>↑ &nbsp; Поворот<br>↓ &nbsp; Ускорить<br>Пробел · Сбросить<br>Esc · Пауза</div><div class="mini-controls"><button id="audioBtn">Звук вкл.</button><button id="ghostBtn">Призрак вкл.</button></div></aside></section>
+<footer id="touchDeck"><div id="touchLeft"><button data-a="l" aria-label="Влево"><span class="key-glyph" aria-hidden="true">←</span><span class="key-cap">Влево</span></button><button data-a="r" aria-label="Вправо"><span class="key-glyph" aria-hidden="true">→</span><span class="key-cap">Вправо</span></button><div id="stickPad" role="group" aria-label="Рычаг: влево, вправо, вниз"><span id="stickKnob" aria-hidden="true"></span></div></div><div id="touchHint"></div><div id="touchRight"><button data-a="t" aria-label="Повернуть"><span class="key-glyph" aria-hidden="true">↻</span><span class="key-cap">Поворот</span></button><button data-a="d" aria-label="Вниз"><span class="key-glyph" aria-hidden="true">↓</span><span class="key-cap">Вниз</span></button><button data-a="f" aria-label="Сбросить"><span class="key-glyph" aria-hidden="true">⤓</span><span class="key-cap">Сброс</span></button></div></footer><div id="equipmentControls" hidden><p id="reserveState"></p><div class="order-actions"><button id="reserveAbility"></button><button id="coolAbility"></button><button id="ventAbility"></button></div></div></div></main><dialog id="touchDialog" aria-labelledby="touchTitle"><header><div><small>РУЧНОЙ КОНТУР</small><h2 id="touchTitle">Пульт управления</h2></div></header><label for="liveScheme">Схема для касания</label><select id="liveScheme"><option value="hybrid">Гибрид</option><option value="buttons">Кнопки</option><option value="gesture">Жесты</option><option value="stick">Джойстик</option></select><p id="liveHelp"></p><div class="quick-flags"><button id="touchSound"></button><button id="touchGhost"></button></div><p>Если игра шла, она останется на паузе.</p><button id="touchClose" class="primary">Вернуться к полю</button></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),ctx=$('board').getContext('2d'),nc=$('preview').getContext('2d');
+const kinds=['111','11/1','111/ 1 / 1',' 1 /111/ 1','1 1/111','11 / 11/  1','1  /1  /111','11','111/11','1111','11/11',' 1 /111',' 11/11 ','11 / 11','1  /111','  1/111'];
+const colors=['#48dfbf','#7faaff','#f99476','#bc96ff','#5fcffc','#f1b85c','#f788b7','#8bdd83','#66b1c9','#62dce8','#f4ce69','#ca9aff','#92d78b','#fb8a94','#789fee','#f0a66b'];
+// IDs 0..8 are serialized v1 industrial types; never reuse or reorder them.
+const shapeSets=Object.freeze({
+ industrial:Object.freeze([0,1,2,3,4,5,6,7,8]),classic:Object.freeze([9,10,11,12,13,14,15]),
+ mixed:Object.freeze(Array.from({length:16},(_,i)=>i))
+});
+const setNames=Object.freeze({industrial:'Промышленный',classic:'Классический',mixed:'Смешанный'});
+const setHints=Object.freeze({industrial:'Девять исходных деталей. Прежние рекорды и темп v1.0.',classic:'Семь тетромино, по одному каждого вида в партии поставки.',mixed:'Сначала восемь простых деталей из двух семейств, затем все шестнадцать без повторов внутри поставки.'});
+let activeSet='industrial',preferredSet='industrial',runRecordTarget=0;
+
+const row=()=>Array(9).fill(0);
+// Normal preserves every v0.1 balance parameter, including the legacy record key.
+const difficulties=Object.freeze({
+ easy:Object.freeze({name:'Лёгкая',goal:8,initial:1250,step:115,cap:7,record:'orbit-foundry-best-easy'}),
+ normal:Object.freeze({name:'Нормальная',goal:12,initial:850,step:90,cap:7,record:'orbit-foundry-best'}),
+ hard:Object.freeze({name:'Сложная',goal:16,initial:650,step:65,cap:7,record:'orbit-foundry-best-hard'})
+});
+const gameTypes=Object.freeze({shift:'Смена',endless:'Бесконечная'});
+const SETTINGS_KEY='orbit-foundry-settings-v1',STATS_KEY='orbit-foundry-stats-v1';
+let storageFailed=false;
+/* v1/v2 may share an origin (Pages paths are not storage boundaries).
+   Copy once; never remove or write to any v1 key. Interruptions are idempotent. */
+const OLD_SLOTS=new Set(['orbit-foundry-best','orbit-foundry-best-easy','orbit-foundry-best-hard',
+ ...['easy','normal','hard'].map(s=>'orbit-foundry-best-endless-'+s), 'orbit-foundry-settings-v1','orbit-foundry-stats-v1','orbit-foundry-career-v1']);
+const SLOT_NS='orbit-foundry/v2/',MIGRATION_KEY=SLOT_NS+'migration-v1',snapshotFallback=Object.create(null);
+const physicalSlot=k=>OLD_SLOTS.has(k)?SLOT_NS+k:k;
+function seedLegacySlots(){
+ try{
+  if(localStorage.getItem(MIGRATION_KEY)==='1')return;
+  let copied=true;
+  for(const key of OLD_SLOTS){
+   const target=physicalSlot(key);
+   if(localStorage.getItem(target)!==null)continue;
+   const raw=localStorage.getItem(key);if(raw===null)continue;
+   snapshotFallback[key]=raw;
+   try{localStorage.setItem(target,raw);delete snapshotFallback[key]}catch{copied=false;storageFailed=true}
+  }
+  if(copied)localStorage.setItem(MIGRATION_KEY,'1')
+ }catch{storageFailed=true}
+}
+const slotGet=k=>localStorage.getItem(physicalSlot(k))??snapshotFallback[k]??null;
+function slotSet(k,v){localStorage.setItem(physicalSlot(k),v);delete snapshotFallback[k]}
+seedLegacySlots();
+
+function readStorage(key){try{return slotGet(key)}catch{storageFailed=true;return null}}
+function writeStorage(key,value){try{slotSet(key,value)}catch{storageFailed=true}}
+function readJSON(key){try{return JSON.parse(readStorage(key))}catch{return null}}
+const validDifficulty=id=>typeof id==='string'&&Object.hasOwn(difficulties,id)?id:'easy';
+const storedSettings=readJSON(SETTINGS_KEY);
+let settings={sound:typeof storedSettings?.sound==='boolean'?storedSettings.sound:true,ghost:typeof storedSettings?.ghost==='boolean'?storedSettings.ghost:true,difficulty:validDifficulty(storedSettings?.difficulty),music:typeof storedSettings?.music==='boolean'?storedSettings.music:false};
+let grid,p,next,score,lines,cores,bag,mode='ready',last=0,best=0,sound=settings.sound,audio;
+let difficultyId=settings.difficulty,difficulty=difficulties[difficultyId],gameType='shift',screen='menu',recorded=false;
+const sessionBests={};
+function recordKey(type,id){return type==='shift'?difficulties[id].record:'orbit-foundry-best-endless-'+id}
+function safeInt(n){return Number.isSafeInteger(n)&&n>=0?n:0}
+function readBest(type,id){
+ const key=recordKey(type,id),saved=Number(readStorage(key));return Math.max(sessionBests[key]||0,safeInt(saved))
+}
+const fields=['started','won','lost','abandoned','score','lines','cores'];
+const storedStats=readJSON(STATS_KEY);
+const history={};
+for(const type of Object.keys(gameTypes))for(const id of Object.keys(difficulties)){
+ const key=type+':'+id,entry=storedStats?.[key];const row={};
+ for(const field of fields)row[field]=safeInt(entry?.[field]);
+ row.started=Math.max(row.started,row.won+row.lost+row.abandoned);
+ history[key]=row
+}
+const recentGames=(Array.isArray(storedStats?.recent)?storedStats.recent:[]).filter(r=>r&&typeof r.type==='string'&&Object.hasOwn(gameTypes,r.type)&&typeof r.difficulty==='string'&&Object.hasOwn(difficulties,r.difficulty)&&['won','lost','abandoned'].includes(r.result)&&typeof r.at==='string'&&Number.isFinite(Date.parse(r.at))).slice(0,20).map(r=>({type:r.type,difficulty:r.difficulty,result:r.result,at:r.at,score:safeInt(r.score),lines:safeInt(r.lines),cores:safeInt(r.cores)}));
+// Keep v1's six score slots, settings and portable save byte-compatible.
+const SET_KEY='orbit-foundry-piece-sets-v2';
+const extraSetIds=['classic','mixed'];
+function freshSetData(){
+ const sets={};
+ for(const group of extraSetIds){
+  const history={},records={};
+  for(const type of ['shift','endless'])for(const id of Object.keys(difficulties)){
+   const k=type+':'+id;history[k]=Object.fromEntries(fields.map(f=>[f,0]));records[k]=0
+  }
+  sets[group]={history,records,recent:[]}
+ }
+ return {version:1,preferredSet:'industrial',sets}
+}
+let setData=freshSetData();
+function validateSetData(v){
+ // Pure check; parse and reject the entire extension BEFORE any import writes.
+ const keys=(obj,expected)=>obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).length===expected.length&&expected.every(k=>Object.hasOwn(obj,k));
+ const ok=n=>Number.isSafeInteger(n)&&n>=0,fail=()=>{throw Error('Некорректные данные наборов фигур')};
+ if(!keys(v,['version','preferredSet','sets'])||v.version!==1||typeof v.preferredSet!=='string'||!Object.hasOwn(shapeSets,v.preferredSet)||!keys(v.sets,extraSetIds))fail();
+ const modes=Object.keys(freshSetData().sets.classic.records);
+ for(const id of extraSetIds){
+  const g=v.sets[id];if(!keys(g,['history','records','recent'])||!keys(g.history,modes)||!keys(g.records,modes)||!Array.isArray(g.recent)||g.recent.length>20)fail();
+  for(const k of modes){
+   const h=g.history[k];if(!ok(g.records[k])||!keys(h,fields)||!fields.every(f=>ok(h[f]))||h.started<h.won+h.lost+h.abandoned||(k.startsWith('endless:')&&h.won!==0))fail()
+  }
+  for(const r of g.recent)if(!keys(r,['type','difficulty','result','score','lines','cores','at'])||!['shift','endless'].includes(r.type)||typeof r.difficulty!=='string'||!Object.hasOwn(difficulties,r.difficulty)||!['won','lost','abandoned'].includes(r.result)||(r.type==='endless'&&r.result==='won')||!['score','lines','cores'].every(k=>ok(r[k]))||typeof r.at!=='string'||!Number.isFinite(Date.parse(r.at)))fail()
+ }
+ return JSON.parse(JSON.stringify(v))
+}
+function collectSetData(){return JSON.parse(JSON.stringify(setData))}
+function saveSetData(){setData.preferredSet=preferredSet;writeStorage(SET_KEY,JSON.stringify(setData))}
+function applySetData(v){
+ const incoming=validateSetData(v);
+ for(const id of extraSetIds)for(const k of Object.keys(incoming.sets[id].records))incoming.sets[id].records[k]=Math.max(incoming.sets[id].records[k],setData.sets[id].records[k]);
+ setData=incoming;preferredSet=incoming.preferredSet;saveSetData();$('menuSet').value=preferredSet;updateMenuHint()
+}
+const storedSetData=readStorage(SET_KEY);
+if(storedSetData!==null){try{setData=validateSetData(JSON.parse(storedSetData));preferredSet=setData.preferredSet}catch{/* ignore a damaged new-set key, never touch legacy v1 data */}}
+function matchBest(type,id,set=activeSet){return set==='industrial'?readBest(type,id):setData.sets[set]?.records[type+':'+id]??0}
+function noteMatchBest(){
+ if(!Object.hasOwn(gameTypes,gameType)||score<=best)return;
+ best=Math.max(score,matchBest(gameType,difficultyId));
+ if(activeSet==='industrial'){const k=recordKey(gameType,difficultyId);sessionBests[k]=best;writeStorage(k,String(best))}
+ else{setData.sets[activeSet].records[gameType+':'+difficultyId]=best;saveSetData()}
+}
+function statsRow(){return (activeSet==='industrial'?history:setData.sets[activeSet].history)[gameType+':'+difficultyId]}
+function saveStats(){writeStorage(STATS_KEY,JSON.stringify({...history,recent:recentGames}))}
+function beginStats(){recorded=false;statsRow().started++;if(activeSet==='industrial')saveStats();else saveSetData()}
+function finishStats(result){
+ if(recorded)return;recorded=true;const row=statsRow();row[result]++;row.score+=score;row.lines+=lines;row.cores+=cores;
+ const recent=activeSet==='industrial'?recentGames:setData.sets[activeSet].recent;
+ recent.unshift({type:gameType,difficulty:difficultyId,result,score,lines,cores,at:new Date().toISOString()});if(recent.length>20)recent.length=20;
+ if(activeSet==='industrial')saveStats();else saveSetData()
+}
+function saveSettings(){writeStorage(SETTINGS_KEY,JSON.stringify(settings))}
+function setSound(value){sound=settings.sound=value;saveSettings();syncSettings();if(value)tone(500)}
+function setGhost(value){settings.ghost=value;saveSettings();syncSettings();if(screen==='game')draw()}
+function syncSettings(){
+ $('soundSetting').checked=sound;$('ghostSetting').checked=settings.ghost;$('musicSetting').checked=settings.music;
+ $('audioBtn').textContent=sound?'Звук вкл.':'Звук выкл.';$('audioBtn').setAttribute('aria-pressed',String(sound));
+ $('ghostBtn').textContent=settings.ghost?'Призрак вкл.':'Призрак выкл.';$('ghostBtn').setAttribute('aria-pressed',String(settings.ghost));
+ $('storageNotice').textContent=storageFailed?'Хранилище недоступно: изменения могут исчезнуть после закрытия игры.':'Сохранение локальное, без сети.';
+}
+function setPreferredDifficulty(id){settings.difficulty=validDifficulty(id);$('menuDifficulty').value=settings.difficulty;saveSettings();updateMenuHint()}
+function showScreen(name){
+ screen=name;for(const id of ['menu','guide','stats','settings','game','career','levels'])$(id+'Screen').hidden=id!==name;
+ $('app').classList.toggle('game-view',name==='game');
+ if(name==='menu'){ $('menuSet').value=preferredSet;$('menuDifficulty').value=settings.difficulty;updateMenuHint();$('menuCareerProgress').textContent=career.completed.length+' / 20 контрактов · '+(career.active?'Продолжить →':'На станцию →') }
+ if(name==='levels')renderLevelMap();
+ if(name==='career')renderCareer();
+ if(name==='guide'){$('guideSet').value=preferredSet;renderGuide()}
+ if(name==='stats'){$('statsSet').value=preferredSet;renderStats()}
+ if(name==='settings')syncSettings();
+}
+function updateMenuHint(){
+ const d=difficulties[validDifficulty($('menuDifficulty').value)];
+ $('menuHint').textContent=d.goal+' ядер в смене · '+(d.initial/1000).toLocaleString('ru-RU')+' с на начальный шаг';
+ $('setHint').textContent=setHints[preferredSet]+' Набор для Смены и Бесконечной.';
+ $('shiftCta').textContent='Начать смену · '+d.goal+' ядер →'
+}
+function selectedDifficulty(){return validDifficulty($('difficulty').value)}
+function updateDifficultyHint(){
+ const d=difficulties[selectedDifficulty()];
+ $('difficultyHint').textContent=(gameType==='shift'?d.goal+' ядер':'Без лимита по ядрам')+' · старт '+(d.initial/1000).toLocaleString('ru-RU')+' с/шаг';
+}
+function applyDifficulty(){
+ difficultyId=selectedDifficulty();difficulty=difficulties[difficultyId];best=matchBest(gameType,difficultyId);runRecordTarget=best;
+}
+function speedLevel(){return Math.min(difficulty.cap,Math.floor(lines/4))}
+function lateEndlessStage(){return gameType==='endless'&&activeSet!=='industrial'?Math.min(5,Math.max(0,Math.floor((lines-28)/8))):0}
+function fallInterval(){
+ const base=difficulty.initial-difficulty.step*speedLevel();
+ if(gameType==='career'&&careerRound?.slow>0)return Math.round(base*1.6);
+ return Math.round(base*(1-.07*lateEndlessStage()))
+}
+function tone(f){if(!sound)return;try{audio??=new AudioContext();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;o.connect(g);g.connect(audio.destination);g.gain.setValueAtTime(.055,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.14);o.start();o.stop(audio.currentTime+.15)}catch{}}
+function shapeCells(i){let a=[];kinds[i].split('/').forEach((s,y)=>[...s].forEach((v,x)=>{if(v==='1')a.push([x,y,i+1])}));return a}
+function make(){
+ if(!bag.length)bag=[...shapeSets[activeSet]];
+ const rand=gameType==='level'&&typeof levelRandom==='function'?levelRandom:Math.random;
+ let i=bag.splice(Math.floor(rand()*bag.length),1)[0],a=shapeCells(i);
+ a[Math.floor(rand()*a.length)][2]*=-1;
+ return {a,x:Math.floor((9-width(a))/2),y:0}
+}
+function width(a){return Math.max(...a.map(v=>v[0]))+1}
+function fits(q){return q.a.every(([x,y])=>grid[q.y+y]?.[q.x+x]===0)}
+function move(dx,dy){let q={...p,x:p.x+dx,y:p.y+dy};if(!fits(q))return false;p=q;return true}
+function rotate(){
+ // A square has no orientation: do not rotate its star into a different cell.
+ if(Math.abs(p.a[0][2])===11)return false;
+ const h=Math.max(...p.a.map(v=>v[1])),a=p.a.map(([x,y,v])=>[h-y,x,v]);
+ // Keep v1's horizontal kicks. New sets permit a floor correction only
+ // for the rows physically outside the well, never an arbitrary upward jump.
+ const clipped=Math.max(0,p.y+1+Math.max(...a.map(v=>v[1]))-grid.length);
+ const dy=activeSet!=='industrial'&&clipped<=3?-clipped:0;
+ const baseX=activeSet==='industrial'?p.x:Math.min(p.x,grid[0].length-width(a));
+ for(const dx of [0,-1,1,-2,2]){const q={...p,a,x:baseX+dx,y:p.y+dy};if(fits(q)){p=q;return true}}
+ return false
+}
+function reset(){
+ grid=Array.from({length:15},row);score=lines=cores=0;bag=[];
+ if(activeSet==='industrial'){
+  for(let y=12;y<15;y++)for(let x=0;x<9;x++)if(x!==4)grid[y][x]=(y===14&&x===2?-1:1)*(1+(x+y)%5);
+  p={a:[[0,0,1],[0,1,-1],[0,2,1]],x:4,y:0}
+ }else{
+  // An easy-to-read calibration pocket for both new sets. Scripted starter
+  // is outside the supply bag, just as it is in v1.
+  for(let y=13;y<15;y++)for(let x=0;x<9;x++)if(x!==3&&x!==4)grid[y][x]=(y===14&&x===2?-1:1)*(10+(x+y)%7);
+  const a=shapeCells(10);a[2][2]*=-1;p={a,x:3,y:0};
+  if(activeSet==='mixed')bag=[0,1,7,9,10,11,14,15]
+ }
+ next=make();last=performance.now();draw()
+}
+function overlay(state,t,d,button){
+ $('levelRetry').hidden=true;
+ mode=state;$('title').textContent=t;$('desc').textContent=d;$('go').textContent=button;
+ $('difficultyPanel').hidden=state==='paused'||gameType==='career';$('difficulty').disabled=state==='paused'||gameType==='career';
+ $('veil').hidden=false;$('pause').disabled=state!=='paused';if(state!=='paused')updateDifficultyHint()
+}
+function lock(){
+ for(let [x,y,v] of p.a)grid[y+p.y][x+p.x]=v;
+ let full=grid.filter(r=>r.every(Boolean)),n=full.length,k=full.flat().filter(v=>v<0).length;
+ if(gameType==='level')levelFusedRows(full);
+ grid=Array.from({length:n},row).concat(grid.filter(r=>!r.every(Boolean)));
+ lines+=n;cores+=k;score+=n*n*100+k*160+10;tone(n?720:135);
+ noteMatchBest();
+ p=next;next=make();last=performance.now();
+ if(gameType==='level'){levelAfterLock(n);return}
+ if(gameType==='career'){careerAfterLock(n);return}
+ if(gameType==='shift'&&cores>=difficulty.goal){finishStats('won');overlay('won','Смена закрыта!',score+' очков · '+cores+' ядер','Ещё смена')}
+ else if(!fits(p)){finishStats('lost');overlay('lost','Отсек заполнен',score+' очков · '+cores+' ядер','Заново')}
+}
+function action(a){if(mode!=='play')return;
+ if(a==='l'||a==='r')move(a==='l'?-1:1,0);
+ if(a==='t')rotate();
+ if(a==='d'&&!move(0,1))lock();
+ if(a==='f'){while(move(0,1)){}lock()}draw()
+}
+function tile(c,x,y,v,ghost=false){
+ c.save();c.translate(x,y);let color=colors[Math.abs(v)-1];c.beginPath();c.roundRect(3,3,54,54,9);
+ if(ghost){c.strokeStyle='#92ffe5';c.lineWidth=3;c.setLineDash([6,5]);c.stroke()}
+ else{c.fillStyle=color;c.fill();c.fillStyle='#06192f42';c.fillRect(10,48,40,4);c.fillStyle='#ffffff73';c.fillRect(10,8,40,3);
+ if(v<0){c.beginPath();c.arc(30,30,19,0,Math.PI*2);c.fillStyle='#1f2c3c';c.fill();c.fillStyle='#ffd46b';c.font='bold 34px serif';c.textAlign='center';c.fillText('✦',30,42)}}
+ c.restore()
+}
+function draw(){
+ let c=ctx;c.fillStyle='#0b1726';c.fillRect(0,0,540,900);
+ grid.forEach((r,y)=>r.forEach((v,x)=>{c.strokeStyle='#1a2a3c';c.strokeRect(x*60,y*60,60,60);if(v)tile(c,x*60,y*60,v)}));
+ if(mode!=='won'&&mode!=='lost'){
+ let y=p.y;while(fits({...p,y:y+1}))y++;
+ if(settings.ghost)for(let [dx,dy,v] of p.a)tile(c,(dx+p.x)*60,(dy+y)*60,v,true);
+ for(let [dx,dy,v] of p.a)tile(c,(dx+p.x)*60,(dy+p.y)*60,v)}
+ nc.clearRect(0,0,300,180);let h=Math.max(...next.a.map(v=>v[1]))+1;
+ const nw=width(next.a),zoom=Math.min(1,5/nw,3/h);
+ nc.save();nc.translate(150,90);nc.scale(zoom,zoom);
+ next.a.forEach(([x,y,v])=>tile(nc,-30*nw+60*x,-30*h+60*y,v));nc.restore();
+ if(gameType==='career'&&flashUntil>performance.now()){c.save();c.globalAlpha=.10*(flashUntil-performance.now())/230;c.fillStyle='#ffcd70';c.fillRect(0,0,540,900);c.restore()}
+ $('points').textContent=score;$('record').textContent=gameType==='career'&&careerId!=='free'?activeContract().reward+' кр.':best;
+ $('power').textContent=gameType==='shift'?cores+' / '+difficulty.goal:gameType==='endless'||careerId==='free'?cores+' / ∞':String(cores);
+ $('prog').hidden=gameType!=='shift';$('prog').max=difficulty.goal;$('prog').value=cores;
+ if(gameType==='career')drawCareerHud();else $('well').classList.toggle('danger',false);$('activeDifficulty').textContent=difficulty.name;$('stats').textContent='Ряды · '+lines+'   Скорость · '+(1+speedLevel()+lateEndlessStage());
+ if(gameType==='endless')$('stats').textContent+=' · Рубеж '+(Math.floor(lines/10)+1)+' (ещё '+(10-lines%10)+' ряд.)'+(score>runRecordTarget?' · Новый рекорд':runRecordTarget?' · До рекорда: '+(runRecordTarget-score+1):'')
+ if(gameType==='level'&&levelRound)drawLevel();
+}
+function start(){
+ if(gameType==='level'){levelMainCommand();return}
+ if(gameType==='career'){if(careerConflict||mode==='won'||mode==='lost')leaveCareer();else if(mode==='paused'&&allowCareerWrite())resumeCareerPlay();return}
+ if(mode!=='paused'){applyDifficulty();mode='play';reset();beginStats()}
+ mode='play';$('difficultyPanel').hidden=true;$('difficulty').disabled=true;$('veil').hidden=true;
+ $('pause').textContent='Ⅱ Пауза';$('pause').disabled=false;last=performance.now();tone(420);draw()
+}
+function launch(type){
+ if(screen!=='menu'||!Object.hasOwn(gameTypes,type))return;activeSet=preferredSet;gameType=type;mode='ready';
+ $('difficulty').value=settings.difficulty;$('difficulty').disabled=false;
+ $('gameLabel').textContent='◈ ORBIT / '+gameTypes[type].toUpperCase()+' / '+setNames[activeSet];$('gameTitle').textContent='Орбитальная литейная';$('exitGame').textContent='← Меню';$('recordLabel').textContent='Рекорд режима';$('careerHud').hidden=true;$('equipmentControls').hidden=true;
+ showScreen('game');start()
+}
+function pause(){if(mode==='paused')start();else if(mode==='play'){overlay('paused','Пауза','Партия приостановлена','Продолжить');$('pause').textContent='▶ Играть';if(gameType==='career')snapshotCareer()}}
+function exitToMenu(){
+ if(gameType==='level'&&screen==='game'){levelExit();return}
+ if(screen!=='game')return;
+ if(gameType==='career'){leaveCareer();return}
+ if(mode==='play'||mode==='paused'){
+  const wasPlaying=mode==='play';if(wasPlaying)pause();
+  if(!confirm('Прервать текущую партию и вернуться в меню?')){if(wasPlaying)start();return}
+  finishStats('abandoned')
+ }
+ mode='ready';showScreen('menu')
+}
+function create(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el}
+const shapeNotes=[
+ ['Прямая','Три клетки в один ряд; стартовая фигура появляется вертикально.'],
+ ['Угол','Три клетки; удобна в двухрядных нишах.'],
+ ['Длинная Т','Пять клеток, широкое основание и длинная ножка.'],
+ ['Крест','Пять клеток, четыре выступа вокруг центра.'],
+ ['Скоба','Пять клеток, зазор между двумя выступами.'],
+ ['Лестница','Пять клеток со ступенчатым смещением.'],
+ ['Длинный угол','Пять клеток, два плеча в три клетки.'],
+ ['Домино','Две клетки, самая компактная фигура.'],
+ ['Скошенный блок','Пять клеток: три в одном ряду и две в соседнем.'],
+ ['I · Балка','Четыре клетки в линию. Вертикальная балка закрывает глубокую шахту.'],
+ ['O · Плита','Квадрат 2×2. Поворот не меняет ни форму, ни положение ядра.'],
+ ['T · Тройник','Три клетки с центральным выступом. Хорошо садится в неглубокие выемки.'],
+ ['S · Скос','Зелёный уступ из двух смещённых пар. Повторяет ступень справа.'],
+ ['Z · Зигзаг','Зеркальная пара к S. Разверни на 90°, чтобы положить боком.'],
+ ['J · Кронштейн','Три клетки в основании, короткое плечо слева. Закрывает левый уступ.'],
+ ['L · Опора','Зеркальная пара к J, с плечом справа. Поворот ведёт её в узкую полку.']
+];
+function renderGuide(){
+ const root=$('guideGrid');root.replaceChildren();
+ const set=Object.hasOwn(shapeSets,$('guideSet').value)?$('guideSet').value:preferredSet;
+ shapeSets[set].forEach(i=>{
+  const a=shapeCells(i),w=width(a),h=Math.max(...a.map(v=>v[1]))+1;
+  const card=create('article','shape-card'),canvas=create('canvas');
+  canvas.width=180;canvas.height=180;canvas.setAttribute('aria-label',shapeNotes[i][0]+', '+a.length+' клеток');
+  const c=canvas.getContext('2d'),scale=Math.min(1,3/Math.max(w,h));
+  c.save();c.translate(90,90);c.scale(scale,scale);a.forEach(([x,y,v],j)=>tile(c,-30*w+60*x,-30*h+60*y,j===0?-v:v));c.restore();
+  card.append(canvas,create('h3','',shapeNotes[i][0]),create('small','',a.length+' клеток · '+w+'×'+h),create('p','',shapeNotes[i][1]));root.append(card)
+ })
+}
+function renderStats(){
+ const root=$('statsGrid');root.replaceChildren();
+ const group=Object.hasOwn(shapeSets,$('statsSet').value)?$('statsSet').value:preferredSet;
+ const rows=group==='industrial'?history:setData.sets[group].history;
+ const games=group==='industrial'?recentGames:setData.sets[group].recent;
+ let started=0,ended=0,wins=0;
+ for(const type of Object.keys(gameTypes))for(const id of Object.keys(difficulties)){
+  const r=rows[type+':'+id],finished=r.won+r.lost+r.abandoned;started+=r.started;ended+=finished;wins+=r.won;
+  const card=create('article','stat-card'),dl=create('dl');
+  card.append(create('small','',gameTypes[type]),create('h3','',difficulties[id].name),create('label','','Рекорд'),create('div','rec',String(matchBest(type,id,group))));
+  for(const [label,value] of [['Начато',r.started],['Победы',type==='shift'?r.won:'—'],['Поражения',r.lost],['Прервано',r.abandoned],['Незавершённые',Math.max(0,r.started-finished)],['Очки (сумма)',r.score],['Ряды',r.lines],['Ядра',r.cores]])dl.append(create('dt','',label),create('dd','',String(value)));
+  card.append(dl);root.append(card)
+ }
+ $('statsSummary').textContent='Начато: '+started+' · Завершено или прервано: '+ended+' · Победы в сменах: '+wins;
+ const recent=$('recentGames');recent.replaceChildren();
+ if(!games.length)recent.append(create('p','','Здесь появятся завершённые и прерванные партии.'));
+ for(const r of games){
+  const card=create('article','recent-row'),left=create('div');
+  left.append(create('b','',gameTypes[r.type]+' · '+difficulties[r.difficulty].name),create('p','',new Date(r.at).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'})+' · '+({won:'Победа',lost:'Поражение',abandoned:'Прервано'})[r.result]));
+  card.append(left,create('div','',r.score+' очков · '+r.lines+' ряд. · '+r.cores+' ядер'));recent.append(card)
+ }
+}
+$('menuSet').onchange=()=>{
+ const id=$('menuSet').value;if(Object.hasOwn(shapeSets,id)){preferredSet=id;saveSetData();updateMenuHint()}
+};
+$('guideSet').onchange=renderGuide;$('statsSet').onchange=renderStats;
+$('menuDifficulty').onchange=()=>setPreferredDifficulty($('menuDifficulty').value);
+$('difficulty').onchange=()=>{updateDifficultyHint();if(mode==='won'||mode==='lost')setPreferredDifficulty(selectedDifficulty())};
+$('launchShift').onclick=()=>launch('shift');$('launchEndless').onclick=()=>launch('endless');
+$('openGuide').onclick=()=>showScreen('guide');$('openStats').onclick=()=>showScreen('stats');$('openSettings').onclick=()=>showScreen('settings');
+for(const id of ['backGuide','backStats','backSettings'])$(id).onclick=()=>showScreen('menu');
+$('go').onclick=start;$('pause').onclick=pause;$('exitGame').onclick=exitToMenu;
+$('audioBtn').onclick=()=>setSound(!sound);$('ghostBtn').onclick=()=>setGhost(!settings.ghost);
+$('soundSetting').onchange=()=>setSound($('soundSetting').checked);$('ghostSetting').onchange=()=>setGhost($('ghostSetting').checked);$('musicSetting').onchange=()=>{settings.music=$('musicSetting').checked;saveSettings();syncSettings()};
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>action(b.dataset.a));
+document.addEventListener('keydown',e=>{
+ if(screen!=='game'){if(e.code==='Escape'&&screen!=='menu'&&!e.repeat)showScreen('menu');return}
+ if(e.target===$('difficulty')&&!$('difficulty').disabled)return;
+ if(e.target?.tagName==='BUTTON'&&(e.code==='Enter'||(e.code==='Space'&&mode!=='play')))return;
+ if(gameType==='career'&&!e.repeat&&['KeyR','KeyC','KeyV'].includes(e.code)){e.preventDefault();equipmentAction({KeyR:'reserve',KeyC:'cool',KeyV:'vent'}[e.code]);return}
+ let a={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'t',ArrowDown:'d',Space:'f'}[e.code];
+ if(e.code==='Escape'&&!e.repeat){e.preventDefault();pause()}
+ if(e.code==='Enter'&&mode!=='play'&&!e.repeat){e.preventDefault();start()}
+ if(a){e.preventDefault();if(!e.repeat||!['f','t'].includes(a))action(a)}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')pause()});
+function tick(t){
+ if(screen==='game'&&mode==='play'&&t-last>=fallInterval()){last=t;action('d')}
+ if(screen==='game'&&gameType==='career'&&flashUntil){draw();if(t>=flashUntil)flashUntil=0}
+ if(screen==='game'&&mode==='play'&&sound&&settings.music&&t-lastMusic>=2600){lastMusic=t;cue('music')}
+ requestAnimationFrame(tick)
+}
+/* ---- CAREER: data, economy and save contract ---- */
+const CAREER_KEY='orbit-foundry-career-v1';
+const sectors=[
+ ['01','ПРИЧАЛ «ИСКРА»','Первые поставки. Калибровка печи и начало производства.'],
+ ['02','ПОЯС ОБЛОМКОВ','Растёт поток сырья. Подключается резервное оборудование.'],
+ ['03','СЕКТОР ПЕРЕРАБОТКИ','Отделение сплавов, заказы на точную производительность.'],
+ ['04','СБОРОЧНЫЙ УЗЕЛ','Сложные поставки и строгий лимит загрузки.'],
+ ['05','ОРБИТАЛЬНАЯ ВЕРФЬ','Запуск полного промышленного комплекса.']
+];
+const contracts=[
+ ['Первый тигель','easy','standard',{cores:4},20,100,'Получите первые чистые ядра из подготовленного сырья.'],
+ ['Чистый слиток','easy','paired',{lines:4},25,110,'Очистите четыре ряда, перерабатывая неполную заготовку.'],
+ ['Нулевой цикл','easy','clean',{score:1800},32,120,'Пустой отсек. Создайте производство с нуля.'],
+ ['Пусковой заказ','easy','standard',{cores:6,lines:5},30,150,'Сдайте комплект ядер и листового металла.'],
+ ['Разбор корпуса','normal','clean',{lines:5},36,170,'Без готовых рядов. Переработайте корпус списанного корабля.'],
+ ['Редкие включения','normal','paired',{cores:7},38,180,'Выделите ценные ядра из двухрядной заготовки.'],
+ ['Пакетная плавка','normal','clean',{multi:1,score:2200},42,190,'Хотя бы один раз выплавьте два или более рядов одновременно.'],
+ ['Резерв причала','normal','standard',{score:3000,lines:6},38,220,'Производительность и металл для нового причала.'],
+ ['Сложный лом','normal','staggered',{cores:8},48,240,'Неровный слой сырья требует аккуратной укладки.'],
+ ['Листовая линия','normal','paired',{lines:7},44,250,'Отгрузите серийную партию листов.'],
+ ['Чистый сплав','normal','clean',{score:3400},55,260,'Высокая производственная стоимость с пустого поля.'],
+ ['Силовой контур','normal','standard',{cores:10,lines:7},48,290,'Накопите ядра и металл для расширения станции.'],
+ ['Тяжёлый шлак','hard','staggered',{lines:8},55,310,'Ускоренная работа с неровным исходным слоем.'],
+ ['Редкая руда','hard','clean',{cores:10},60,320,'Из пустого отсека получите десять ядер.'],
+ ['Опорные фермы','hard','paired',{score:4200},60,330,'Высокая стоимость продукции на быстром конвейере.'],
+ ['Синхронная плавка','hard','standard',{multi:2,cores:10},64,360,'Две пакетные плавки и десять ядер.'],
+ ['Кольцо верфи','hard','staggered',{cores:12},65,380,'Переработайте сложный лом для первого кольца.'],
+ ['Обшивка ангаров','hard','clean',{lines:10},70,400,'Десять рядов с пустого поля.'],
+ ['Энергетическая магистраль','hard','paired',{score:5000,cores:12},72,430,'Сдайте сложный заказ на энергию и стоимость.'],
+ ['Пуск орбитальной верфи','hard','standard',{cores:16,lines:11,score:5300},80,600,'Заключительный комплексный заказ. Завершите полную станцию.']
+].map((c,i)=>Object.freeze({id:i,name:c[0],difficulty:c[1],layout:c[2],goal:Object.freeze(c[3]),limit:c[4],reward:c[5],description:c[6],sector:Math.floor(i/4)}));
+const equipmentDefs=Object.freeze({
+ reserve:{name:'Резервный захват',icon:'▣',unlock:1,cost:[100,650],help:'Удерживает или обменивает фигуру. 2 / 4 заряда на контракт; один обмен за ход.'},
+ cool:{name:'Контур охлаждения',icon:'❄',unlock:4,cost:[400,1000],help:'Замедляет падение на 3 фиксации. 1 / 2 заряда на контракт.'},
+ vent:{name:'Аварийный шлюз',icon:'⇑',unlock:8,cost:[700,1600],help:'Удаляет верхний занятый горизонт без очков и ядер. 1 / 2 заряда на контракт.'}
+});
+function initialCareer(){return {version:1,credits:0,completed:[],equipment:{reserve:0,cool:0,vent:0},attempts:0,failures:0,freeRuns:0,bestFree:0,active:null}}
+const roundEmpty=e=>({pieces:0,multi:0,held:null,holdUsed:false,charges:{reserve:e.reserve*2,cool:e.cool,vent:e.vent},slow:0});
+let careerLoadError=false,careerConflict=false,careerStoredRaw=null,career=initialCareer(),careerRound=null,careerId=null,flashUntil=0,lastMusic=0;
+const COUNT_CAP=1e9;
+const copy=x=>JSON.parse(JSON.stringify(x));
+const int=(x,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(x)&&x>=min&&x<=max;
+const exactFields=(v,fields)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===fields.length&&fields.every(k=>Object.hasOwn(v,k));
+const assertSave=(condition,msg)=>{if(!condition)throw Error(msg)};
+function earnedCredits(completed){return completed.reduce((n,r)=>n+contracts[r.id].reward,0)}
+function spentCredits(e){return Object.keys(equipmentDefs).reduce((n,k)=>n+equipmentDefs[k].cost.slice(0,e[k]).reduce((a,b)=>a+b,0),0)}
+function meetsGoal(contract,s){return Object.entries(contract.goal).every(([k,v])=>s[k]>=v)}
+function validMetrics(r){
+ if(!['score','lines','cores','pieces','multi'].every(k=>int(r[k]))||r.pieces>COUNT_CAP||r.multi>r.pieces||r.lines>3*r.pieces||r.cores>9*r.lines||r.multi*2>r.lines)return false;
+ const bonus=(r.score-r.pieces*10-r.cores*160)/100;
+ if(!int(bonus,r.lines+2*r.multi,3*r.lines))return false;
+ const triples=(bonus-r.lines-2*r.multi)/4,doubles=r.multi-triples,singles=r.lines-2*doubles-3*triples;
+ return int(triples)&&int(doubles)&&int(singles)&&singles+r.multi<=r.pieces
+}
+function validPiece(piece,grid=null){
+ if(!exactFields(piece,['a','x','y'])||!Array.isArray(piece.a)||!piece.a.length||piece.a.length>5||!int(piece.x,0,8)||!int(piece.y,0,14))return false;
+ const a=piece.a;if(!a.every(v=>Array.isArray(v)&&v.length===3&&int(v[0],0,2)&&int(v[1],0,2)&&Number.isInteger(v[2])&&Math.abs(v[2])>=1&&Math.abs(v[2])<=9))return false;
+ const kind=Math.abs(a[0][2])-1;if(a.filter(v=>v[2]<0).length!==1||a.some(v=>Math.abs(v[2])!==kind+1))return false;
+ const sign=c=>c.map(([x,y])=>x+','+y).sort().join(';');
+ const target=sign(a);let geometry=shapeCells(kind),ok=false;
+ for(let i=0;i<4;i++){if(sign(geometry)===target)ok=true;const h=Math.max(...geometry.map(v=>v[1]));geometry=geometry.map(([x,y,v])=>[h-y,x,v])}
+ if(!ok||a.some(([x,y])=>piece.x+x>=9||piece.y+y>=15))return false;
+ return !grid||a.every(([x,y])=>grid[piece.y+y][piece.x+x]===0)
+}
+function validateCareer(v){
+ assertSave(exactFields(v,['version','credits','completed','equipment','attempts','failures','freeRuns','bestFree','active'])&&v.version===1,'Неизвестный формат карьеры');
+ assertSave(Array.isArray(v.completed)&&v.completed.length<=contracts.length,'Некорректный список контрактов');
+ for(let i=0;i<v.completed.length;i++){
+  const r=v.completed[i],c=contracts[i];assertSave(exactFields(r,['id','score','lines','cores','pieces','multi'])&&r.id===i&&validMetrics(r)&&r.pieces>0&&r.pieces<=c.limit&&meetsGoal(c,r),'Некорректный результат контракта '+(i+1))
+ }
+ assertSave(exactFields(v.equipment,Object.keys(equipmentDefs))&&Object.entries(v.equipment).every(([k,n])=>int(n,0,2)&&(!n||v.completed.length>=equipmentDefs[k].unlock)),'Некорректное оборудование');
+ assertSave(int(v.credits)&&v.credits===earnedCredits(v.completed)-spentCredits(v.equipment),'Нарушена целостность баланса');
+ assertSave(['attempts','failures','freeRuns'].every(k=>int(v[k],0,COUNT_CAP))&&int(v.bestFree,0,5230*COUNT_CAP)&&v.attempts===v.completed.length+v.failures+v.freeRuns+(v.active!==null?1:0),'Нарушен учёт попыток');
+ if(v.active!==null){
+  const a=v.active;
+  assertSave(exactFields(a,['id','difficulty','grid','p','next','score','lines','cores','bag','round']),'Некорректная активная партия');
+  const free=a.id==='free',c=contracts[v.completed.length];
+  assertSave(free?v.completed.length===contracts.length:c&&a.id===c.id,'Активен недоступный контракт');
+  assertSave(typeof a.difficulty==='string'&&Object.hasOwn(difficulties,a.difficulty)&&(free||a.difficulty===c.difficulty),'Некорректная сложность партии');
+  assertSave(Array.isArray(a.grid)&&a.grid.length===15&&a.grid.every(r=>Array.isArray(r)&&r.length===9&&r.every(x=>Number.isInteger(x)&&x>=-9&&x<=9)&&!r.every(Boolean)),'Некорректное поле');
+  assertSave(validPiece(a.p,a.grid)&&validPiece(a.next)&&a.next.y===0&&a.next.x===Math.floor((9-width(a.next.a))/2),'Некорректные фигуры');
+  assertSave(['score','lines','cores'].every(k=>int(a[k]))&&Array.isArray(a.bag)&&a.bag.length<=9&&a.bag.every(x=>int(x,0,8))&&new Set(a.bag).size===a.bag.length,'Некорректная очередь');
+  const r=a.round,max=roundEmpty(v.equipment).charges;
+  assertSave(exactFields(r,['pieces','multi','held','holdUsed','charges','slow'])&&int(r.pieces)&&int(r.multi,0,r.pieces)&&typeof r.holdUsed==='boolean'&&int(r.slow,0,3)&&(!r.slow||v.equipment.cool>0),'Некорректное состояние производства');
+  assertSave(r.held===null||(v.equipment.reserve>0&&validPiece(r.held)&&r.held.y===0&&r.held.x===Math.floor((9-width(r.held.a))/2)),'Некорректный резерв');
+  assertSave(exactFields(r.charges,Object.keys(max))&&Object.keys(max).every(k=>int(r.charges[k],0,max[k]))&&(!r.held||r.charges.reserve<max.reserve)&&(!r.holdUsed||r.held!==null)&&(!r.slow||r.charges.cool<max.cool),'Некорректные заряды оборудования');
+  assertSave(validMetrics({...a,pieces:r.pieces,multi:r.multi}),'Несогласованные производственные показатели');
+  assertSave(free?r.pieces<COUNT_CAP:(r.pieces<c.limit&&!meetsGoal(c,{...a,multi:r.multi})),'Активная партия уже завершена')
+ }
+ return copy(v)
+}
+/* Optimistic concurrency guard: prevent a stale session overwriting a newer save.
+   localStorage has no cross-tab atomic CAS; single-writer use remains recommended. */
+function loadCareer(){
+ career=initialCareer();careerLoadError=false;careerConflict=false;
+ careerStoredRaw=readStorage(CAREER_KEY);if(careerStoredRaw===null)return;
+ try{career=validateCareer(JSON.parse(careerStoredRaw))}catch{careerLoadError=true}
+}
+function haltCareerConflict(){
+ careerConflict=true;
+ if(screen==='game'&&gameType==='career'&&['play','paused'].includes(mode)){
+  overlay('paused','Сохранение изменилось','Другая вкладка записала новую карьеру. Эта партия остановлена, запись заблокирована.','На станцию');
+  $('pause').disabled=true;
+ }
+ if(screen==='career')renderCareer();
+}
+function allowCareerWrite(){
+ if(careerConflict)return false;
+ try{if(slotGet(CAREER_KEY)!==careerStoredRaw){haltCareerConflict();return false}}
+ catch{storageFailed=true}
+ return true
+}
+function saveCareer(){
+ if(!allowCareerWrite())return false;
+ try{const raw=JSON.stringify(career);slotSet(CAREER_KEY,raw);careerStoredRaw=raw}
+ catch{storageFailed=true}
+ return true
+}
+function reloadCareer(){
+ if(screen!=='career'||!careerConflict||!confirm('Загрузить более новое сохранение? Локальная копия этой вкладки будет отброшена.'))return;
+ loadCareer();careerRound=null;mode='ready';renderCareer()
+}
+function activeContract(){return careerId==='free'?null:contracts[careerId]}
+function careerMetrics(){return {score,lines,cores,pieces:careerRound.pieces,multi:careerRound.multi}}
+function snapshotCareer(){
+ if(gameType!=='career'||!careerRound||!['play','paused'].includes(mode)||!allowCareerWrite())return;
+ career.active=copy({id:careerId,difficulty:difficultyId,grid,p,next,score,lines,cores,bag,round:careerRound});saveCareer()
+}
+function setupCareerBoard(layout){
+ if(layout==='standard')return;
+ grid=Array.from({length:15},row);
+ if(layout==='paired')for(let y=13;y<15;y++)for(let x=0;x<9;x++)if(x!==4)grid[y][x]=(y===14&&x===2?-1:1)*(1+(x+y)%5);
+ if(layout==='staggered'){
+  for(let x=0;x<9;x++)if(![2,4,7].includes(x))grid[14][x]=(x===5?-1:1)*(1+x%5);
+  for(let x of [0,1,5,6])grid[13][x]=1+x%5;
+ }
+}
+function beginCareer(id){
+ if(screen!=='career'||career.active||!allowCareerWrite())return;
+ if(career.attempts>=COUNT_CAP){$('careerNotice').textContent='Достигнут технический предел числа загрузок карьеры.';return}
+ const free=id==='free';if(free?career.completed.length!==contracts.length:id!==career.completed.length||id>=contracts.length)return;
+ if(careerLoadError){if(!confirm('Сохранение повреждено. Начать новую карьеру и заменить повреждённое сохранение?'))return;careerLoadError=false}
+ activeSet='industrial';careerId=id;gameType='career';difficultyId=free?settings.difficulty:contracts[id].difficulty;difficulty=difficulties[difficultyId];best=free?career.bestFree:0;
+ careerRound=roundEmpty(career.equipment);mode='play';reset();setupCareerBoard(free?'standard':contracts[id].layout);
+ career.attempts++;showScreen('game');setCareerGameUI();resumeCareerPlay();snapshotCareer()
+}
+function continueCareer(){
+ if(screen!=='career'||!career.active||!allowCareerWrite())return;
+ activeSet='industrial';const a=copy(career.active);careerId=a.id;gameType='career';difficultyId=a.difficulty;difficulty=difficulties[difficultyId];best=careerId==='free'?career.bestFree:0;
+ ({grid,p,next,score,lines,cores,bag}=a);if(careerId==='free')best=Math.max(best,score);careerRound=a.round;mode='play';showScreen('game');setCareerGameUI();resumeCareerPlay()
+}
+function setCareerGameUI(){
+ $('roundHudCaption').textContent='Контракт';
+ $('gameLabel').textContent=careerId==='free'?'◈ ORBIT / СВОБОДНОЕ ПРОИЗВОДСТВО':'◈ ORBIT / КОНТРАКТ '+String(careerId+1).padStart(2,'0');
+ $('gameTitle').textContent=careerId==='free'?'Свободное производство':activeContract().name;$('exitGame').textContent='← Станция';
+ $('careerHud').hidden=false;$('equipmentControls').hidden=false;$('recordLabel').textContent=careerId==='free'?'Рекорд производства':'Вознаграждение';
+}
+function resumeCareerPlay(){
+ if(careerConflict)return;mode='play';$('veil').hidden=true;$('difficultyPanel').hidden=true;$('difficulty').disabled=true;$('pause').disabled=false;
+ $('go').textContent='Продолжить';$('pause').textContent='Ⅱ Пауза';last=performance.now();tone(420);draw()
+}
+function completeCareer(won,reason){
+ if(!allowCareerWrite())return;
+ const free=careerId==='free',metrics=careerMetrics(),contract=activeContract();
+ if(free){career.freeRuns++;career.bestFree=Math.max(career.bestFree,score)}
+ else if(won){career.completed.push({id:careerId,...metrics});career.credits+=contract.reward}
+ else career.failures++;
+ career.active=null;if(!saveCareer())return;
+ const final=won&&career.completed.length===contracts.length;
+ overlay(won?'won':'lost',final?'Верфь введена в строй!':won?'Контракт выполнен':reason,
+   score+' очков · '+cores+' ядер'+(won?' · +'+contract.reward+' кр.':'')+(final?' · Свободное производство открыто':''),'На станцию');
+ cue(won?'reward':'alarm');draw()
+}
+function careerAfterLock(n){
+ if(!allowCareerWrite())return;
+ careerRound.pieces++;if(n>=2)careerRound.multi++;careerRound.holdUsed=false;if(careerRound.slow>0)careerRound.slow--;
+ if(careerId==='free')best=Math.max(best,score);
+ if(n){flashUntil=performance.now()+230;cue(n>=2?'melt':'line')}
+ const c=activeContract();
+ if(c&&meetsGoal(c,careerMetrics())){completeCareer(true);return}
+ if(!fits(p)){completeCareer(false,'Отсек заполнен');return}
+ if(!c&&careerRound.pieces>=COUNT_CAP){completeCareer(false,'Достигнут технический предел партии');return}
+ if(c&&careerRound.pieces>=c.limit){completeCareer(false,'Лимит загрузки исчерпан');return}
+ snapshotCareer()
+}
+function leaveCareer(){
+ if(['play','paused'].includes(mode)){snapshotCareer()}
+ mode='ready';showScreen('career')
+}
+function abandonCareer(){
+ if(screen!=='career'||!career.active||!allowCareerWrite()||!confirm('Прервать сохранённую партию? Награда за неё не начислится.'))return;
+ if(career.active.id==='free'){career.freeRuns++;career.bestFree=Math.max(career.bestFree,career.active.score)}else career.failures++;
+ career.active=null;saveCareer();renderCareer()
+}
+function buyUpgrade(k){
+ if(screen!=='career'||career.active||!Object.hasOwn(equipmentDefs,k)||!allowCareerWrite())return;
+ const d=equipmentDefs[k],level=career.equipment[k];if(level>=2||career.completed.length<d.unlock||career.credits<d.cost[level])return;
+ career.credits-=d.cost[level];career.equipment[k]++;saveCareer();cue('reward');renderCareer()
+}
+function equipmentAction(k){
+ if(screen!=='game'||gameType!=='career'||mode!=='play'||!careerRound.charges[k]||!allowCareerWrite())return;
+ if(k==='reserve'){
+  if(careerRound.holdUsed)return;
+  const previous={a:copy(p.a),x:Math.floor((9-width(p.a))/2),y:0},incoming=careerRound.held?copy(careerRound.held):copy(next);
+  if(!fits(incoming))return;
+  p=incoming;if(!careerRound.held)next=make();careerRound.held=previous;careerRound.holdUsed=true
+ }else if(k==='cool'){
+  if(careerRound.slow)return;careerRound.slow=3
+ }else if(k==='vent'){
+  const y=grid.findIndex(r=>r.some(Boolean));if(y<0)return;grid[y]=row()
+ }else return;
+ careerRound.charges[k]--;last=performance.now();snapshotCareer();cue('equip');draw()
+}
+const goalNames={cores:'Ядра',lines:'Ряды',score:'Очки',multi:'Пакетные плавки'};
+const layoutNames={standard:'Калибровочная заготовка',paired:'Два подготовленных ряда',clean:'Пустой отсек',staggered:'Неровный лом'};
+function goalText(c){return Object.entries(c.goal).map(([k,v])=>goalNames[k]+': '+v).join(' · ')}
+function renderCareer(){
+ renderDispatch();
+ const n=career.completed.length,stage=Math.min(5,Math.floor(n/4)),c=contracts[n],active=career.active;
+ $('stationArt').setAttribute('data-stage',String(stage));$('stationArt').setAttribute('data-reserve',String(career.equipment.reserve));$('stationArt').setAttribute('data-cool',String(career.equipment.cool));$('stationArt').setAttribute('data-vent',String(career.equipment.vent));
+ $('careerStage').textContent=n===20?'ПРОМЫШЛЕННЫЙ КОМПЛЕКС / ВВЕДЁН В СТРОЙ':sectors[Math.min(4,stage)][0]+' / '+sectors[Math.min(4,stage)][1];
+ $('careerCredits').textContent=career.credits+' кр.';$('careerProgress').textContent=n+' / '+contracts.length;$('careerBar').value=n;
+ $('careerStatus').textContent='Попытки: '+career.attempts+' · Неудачи: '+career.failures+' · Свободные партии: '+career.freeRuns;
+ $('careerNotice').textContent=careerConflict?'В другой вкладке есть более новое сохранение. Запись заблокирована. Экспортируйте эту копию или загрузите новое сохранение.':careerLoadError?'Сохранение повреждено. Оно не будет заменено без подтверждения.':storageFailed?'Локальное хранилище недоступно: используйте экспорт.':'Автосохранение после фиксации фигуры, паузы и выхода.';
+ $('careerCurrent').textContent=active?'Контракт сохранён':c?'Следующий заказ · '+c.name:'Станция завершена';
+ $('careerBrief').textContent=active?'Продолжите сохранённую партию.':c?c.description+' '+goalText(c)+' · '+difficulties[c.difficulty].name+' · максимум '+c.limit+' загрузок · '+layoutNames[c.layout]+'. Награда: '+c.reward+' кр.':'Все производственные заказы выполнены. Свободное производство доступно без ограничений по ядрам.';
+ $('careerStart').hidden=!!active||!c;$('careerStart').textContent='Начать контракт '+(n+1);
+ $('careerResume').hidden=!active;$('careerAbandon').hidden=!active;$('careerFree').hidden=!!active||n!==contracts.length;
+ $('careerReload').hidden=!careerConflict;for(const id of ['careerStart','careerResume','careerAbandon','careerFree','careerReset'])$(id).disabled=careerConflict;
+ const root=$('contractList');root.replaceChildren();
+ for(const sector of sectors.map((_,i)=>i)){
+  const group=create('article','sector-card');group.append(create('small','',sectors[sector][0]+' / '+sectors[sector][1]),create('p','',sectors[sector][2]));
+  for(const item of contracts.filter(x=>x.sector===sector)){
+   const state=item.id<n?'done':item.id===n?'current':'locked',li=create('div','contract-row '+state);
+   li.append(create('span','contract-index',state==='done'?'✓':String(item.id+1).padStart(2,'0')),create('div','',item.name),create('span','contract-state',state==='done'?'Сдан':state==='current'?'Доступен':'Закрыт'));
+   li.setAttribute('title',goalText(item)+' · '+item.reward+' кр. · '+difficulties[item.difficulty].name);if(state==='current')li.append(create('small','contract-details',goalText(item)+' · '+item.reward+' кр.'));group.append(li)
+  }root.append(group)
+ }
+ const shop=$('equipmentList');shop.replaceChildren();
+ for(const [k,d] of Object.entries(equipmentDefs)){
+  const level=career.equipment[k],card=create('article','equipment-card'),btn=create('button','','');
+  card.append(create('small','',d.icon+' / УРОВЕНЬ '+level+' ИЗ 2'),create('h3','',d.name),create('p','',d.help));
+  btn.textContent=level===2?'Установлено полностью':n<d.unlock?'Откроется после заказа '+d.unlock:active?'Завершите или прервите партию':'Установить уровень '+(level+1)+' · '+d.cost[level]+' кр.';
+  btn.disabled=careerConflict||level===2||n<d.unlock||!!active||career.credits<d.cost[level];btn.onclick=()=>buyUpgrade(k);card.append(btn);shop.append(card)
+ }
+ $('achievementList').textContent=[n>=1?'✦ Первая плавка':null,n>=4?'✦ Причал запущен':null,n>=12?'✦ Промышленный контур':null,Object.values(career.equipment).some(x=>x===2)?'✦ Мастер оборудования':null,n===20?'✦ Владелец верфи':null,career.freeRuns>0?'✦ Свободная орбита':null].filter(Boolean).join('   ·   ')||'Первое достижение откроется после контракта.';
+}
+/* ---- Station dispatch. Uses real campaign milestones; no new balances in the v1 economy. ---- */
+const DISPATCH_KEY='orbit-foundry-dispatch-v2', DISPATCH_MAX=12;
+const dsMachines=[
+ ['Прокат','1 руда + 2 энергии → 2 листа',1,2,2,0,0],
+ ['Дуговая печь','2 руды + 1 энергия → 2 листа',2,1,2,0,0],
+ ['Пресс','2 листа + 1 энергия → 1 рама',0,1,-2,1,0],
+ ['Сварка','1 руда + 1 лист + 1 рама + 2 энергии → 1 модуль',1,2,-1,-1,1],
+ ['Литьё рам','2 руды + 2 энергии → 1 лист + 1 рама',2,2,1,1,0],
+ ['Парный стапель','1 руда + 1 лист + 1 рама + 4 энергии → 2 модуля',1,4,-1,-1,2]
+];
+// unlock, available installations, ore/energy budgets, required net sheets/frames/modules, gold/silver.
+const dsOrders=[
+ ['Листы для шлюза','На причале «Искра» меняют обшивку. Ускоренная печь сбережёт энергию, а прокат сэкономит руду.',1,2,6,5,[6,0,0],13,14],
+ ['Каркас буксира','Пояс обломков ждёт партию рам. Пресс забирает по два готовых листа на раму.',4,3,7,9,[2,2,0],14,18],
+ ['Ремкомплект','Сектору переработки нужен модуль в сборе. Учитывай лист и раму, которые сварка оставит не для отгрузки.',8,4,10,12,[2,1,1],22,26],
+ ['Обшивка узла','Сборочный узел открыл литьё рам: лист и рама получаются за одну плавку.',12,5,12,13,[3,3,1],28,32],
+ ['Блоки дока','Для монтажа колец нужны два модуля. Проверь остаток рам под крепления после сварки.',16,5,13,15,[2,2,2],32,36],
+ ['Головной транспорт','Верфь запущена. Парный стапель собирает два модуля сразу, но требует вдвое больше энергии, чем сварка.',20,6,17,21,[3,2,4],39,45]
+];
+const dsGoods=['Листы','Рамы','Модули'];
+function defaultCareerExtraData(){return {version:1,selected:0,drafts:dsOrders.map(()=>Array(6).fill(0)),best:dsOrders.map(()=>null)}}
+function dispatchPlan(id,plan){
+ const o=dsOrders[id],v=[0,0,0,0,0];
+ for(let i=0;i<o[3];i++)for(let j=0;j<5;j++)v[j]+=plan[i]*dsMachines[i][2+j];
+ const cost=2*v[0]+v[1],ok=v[0]<=o[4]&&v[1]<=o[5]&&o[6].every((target,k)=>v[2+k]>=target);
+ return {ore:v[0],energy:v[1],out:v.slice(2),cost,ok,stars:!ok?0:cost<=o[7]?3:cost<=o[8]?2:1}
+}
+const dsPlanValid=(id,p)=>Array.isArray(p)&&p.length===6&&p.every((n,i)=>int(n,0,i<dsOrders[id][3]?DISPATCH_MAX:0));
+function validateCareerExtraData(v,campaign){
+ assertSave(exactFields(v,['version','selected','drafts','best'])&&v.version===1&&int(v.selected,0,dsOrders.length-1)&&Array.isArray(v.drafts)&&Array.isArray(v.best)&&v.drafts.length===dsOrders.length&&v.best.length===dsOrders.length,'Некорректный формат диспетчерской');
+ for(let i=0;i<dsOrders.length;i++){
+  const p=v.drafts[i],b=v.best[i];assertSave(dsPlanValid(i,p)&&(b===null||dsPlanValid(i,b)&&dispatchPlan(i,b).ok),'Некорректная партия поставки');
+  if(campaign&&campaign.completed.length<dsOrders[i][2])assertSave(b===null&&!p.some(Boolean)&&(v.selected===0||v.selected!==i),'Заблокированная поставка не могла быть выполнена');
+ }
+ return copy(v)
+}
+let dsData=defaultCareerExtraData(),dsRaw=null,dsDamaged=false,dsDisplayed=-1,dsOptionKey='',dsNodes=[],dsNote='';
+function loadDispatch(){
+ dsData=defaultCareerExtraData();dsRaw=readStorage(DISPATCH_KEY);dsDamaged=false;
+ if(dsRaw===null)return;
+ try{dsData=validateCareerExtraData(JSON.parse(dsRaw))}catch{dsDamaged=true}
+}
+function saveDispatch(){
+ try{const raw=JSON.stringify(dsData);slotSet(DISPATCH_KEY,raw);dsRaw=raw}catch{storageFailed=true}
+}
+function collectCareerExtraData(){
+ if(dsDamaged)throw Error('Сохранение диспетчерской повреждено. Исходная запись не перезаписана.');
+ return copy(dsData)
+}
+function applyCareerExtraData(data){
+ dsData=copy(data);dsDamaged=false;dsNote='';dsDisplayed=-1;dsOptionKey='';saveDispatch()
+}
+function canDispatch(){
+ if(screen!=='career'||careerLoadError||!allowCareerWrite()||dsDamaged)return false;
+ if(readStorage(DISPATCH_KEY)!==dsRaw){
+  loadDispatch();dsNote='В другой вкладке изменился план. Загружена актуальная версия; повтори действие.';renderDispatch();return false
+ }
+ return true
+}
+function changeDispatchCount(i,d){
+ const id=dsData.selected;if(!canDispatch()||career.completed.length<dsOrders[id][2]||!int(i,0,dsOrders[id][3]-1)||![-1,1].includes(d))return;
+ const plan=dsData.drafts[id],n=plan[i]+d;if(!int(n,0,DISPATCH_MAX))return;
+ plan[i]=n;dsNote='';saveDispatch();renderDispatch()
+}
+function shipDispatch(){
+ if(!canDispatch())return;const id=dsData.selected,o=dsOrders[id],plan=dsData.drafts[id],r=dispatchPlan(id,plan);
+ if(career.completed.length<o[2]||!r.ok)return;
+ const b=dsData.best[id];if(!b||r.cost<dispatchPlan(id,b).cost){
+  dsData.best[id]=plan.slice();saveDispatch();dsNote='Поставка принята: '+r.stars+' / 3 ★. Лучший расход: '+r.cost+'.'
+ }else dsNote='Поставка принята: '+r.stars+' / 3 ★. Рекорд '+dispatchPlan(id,b).cost+' остался без изменений.';
+ renderDispatch()
+}
+function renderDispatch(){
+ const n=career.completed.length,locked=!n||careerLoadError||dsDamaged||careerConflict;
+ $('dispatchDashboard').hidden=locked;$('dispatchRecover').hidden=!dsDamaged;
+ const medals=dsData.best.reduce((t,b,i)=>t+(b&&n>=dsOrders[i][2]?dispatchPlan(i,b).stars:0),0);
+ $('dispatchStatus').textContent=dsDamaged?'Требуется импорт или сброс':!n?'Откроется после первого заказа':medals+' / 18 ★ · необязательно';
+ $('dispatchIntro').textContent=dsDamaged?'Локальная запись диспетчерской повреждена. Карьера и счета в порядке. Импортируй рабочую копию или сбрось только планы поставок.':!n?'Первый контракт разблокирует отправку листового металла. Последующие сектора открывают новые рецепты.':'Назначай партии установкам. Сырьё поступает в готовые детали слева направо по цепочке: лист → рама → модуль. Отгружается только остаток. Это плановая смена: кредиты, основная карьера и активная доска не расходуются.';
+ if(locked)return;
+ const id=n>=dsOrders[dsData.selected][2]?dsData.selected:0;
+ if(dsData.selected!==id)dsData.selected=id;
+ const o=dsOrders[id],p=dsData.drafts[id],r=dispatchPlan(id,p),key=n+'/'+JSON.stringify(dsData.best);
+ if(dsOptionKey!==key){const sel=$('dispatchRoute');sel.replaceChildren();
+  dsOrders.forEach((v,i)=>{const b=dsData.best[i],locked=n<v[2],opt=create('option','',(i+1)+'. '+v[0]+(locked?' · после '+v[2]:b?' · '+dispatchPlan(i,b).stars+'★':''));opt.value=String(i);opt.disabled=locked;sel.append(opt)});dsOptionKey=key}
+ $('dispatchRoute').value=String(id);$('dispatchBrief').textContent=o[1]+' Складской заказ: '+dsGoods.map((g,i)=>g+' '+o[6][i]).filter((_,i)=>o[6][i]>0).join(' · ')+'.';
+ if(dsDisplayed!==id){dsDisplayed=id;dsNodes=[];const rows=$('dispatchRecipes');rows.replaceChildren();
+  for(let i=0;i<o[3];i++){const rec=dsMachines[i],line=create('div','machine'),name=create('div','',rec[0]);name.append(create('small','ds-formula',rec[1]));
+   const minus=create('button','','−'),counter=create('output'),plus=create('button','','+');
+   minus.setAttribute('aria-label','Убрать партию: '+rec[0]);plus.setAttribute('aria-label','Добавить партию: '+rec[0]);
+   minus.onclick=()=>changeDispatchCount(i,-1);plus.onclick=()=>changeDispatchCount(i,1);line.append(name,minus,counter,plus);rows.append(line);dsNodes.push([minus,counter,plus])}
+ }
+ dsNodes.forEach(([minus,c,plus],i)=>{minus.disabled=p[i]===0;plus.disabled=p[i]===DISPATCH_MAX;c.textContent=String(p[i])});
+ const stock=$('dispatchStock');stock.replaceChildren();
+ const chip=(s,g)=>create('span','ds-chip '+(g?'ds-good':'ds-warn'),s);
+ stock.append(chip('Руда '+r.ore+'/'+o[4],r.ore<=o[4]),chip('Энергия '+r.energy+'/'+o[5],r.energy<=o[5]));
+ dsGoods.forEach((g,i)=>{if(o[6][i]||r.out[i])stock.append(chip(g+' '+r.out[i]+'/'+o[6][i],r.out[i]>=o[6][i]))});
+ const b=dsData.best[id],status=r.ok?'✔ Можно отгружать.':r.ore>o[4]||r.energy>o[5]?'Перерасход ресурсов.':'Груз ещё не укомплектован.';
+ $('dispatchAssess').textContent=status+' Расход (2 × руда + энергия): '+r.cost+'. ★★★ до '+o[7]+', ★★ до '+o[8]+'.'+(b?' Личный рекорд: '+dispatchPlan(id,b).cost+'.':'');
+ $('dispatchShip').disabled=!r.ok;$('dispatchClear').disabled=!p.some(Boolean);$('dispatchNotice').textContent=dsNote
+}
+function bindDispatch(){
+ loadDispatch();$('dispatchRecover').onclick=()=>{
+  if(screen!=='career'||!dsDamaged||!allowCareerWrite())return;
+  if(readStorage(DISPATCH_KEY)!==dsRaw){loadDispatch();renderDispatch();return}
+  if(!confirm('Сбросить только повреждённые планы и рекорды поставок? Контракты, модули и кредиты фабрики сохранятся.'))return;
+  applyCareerExtraData(defaultCareerExtraData());dsNote='Восстановлен чистый диспетчерский журнал.';renderDispatch()
+ };
+ $('dispatchRoute').onchange=()=>{
+  const id=Number($('dispatchRoute').value);if(!canDispatch()||!int(id,0,dsOrders.length-1)||career.completed.length<dsOrders[id][2])return;
+  dsData.selected=id;dsNote='';saveDispatch();renderDispatch()
+ };
+ $('dispatchClear').onclick=()=>{if(!canDispatch())return;dsData.drafts[dsData.selected]=Array(6).fill(0);dsNote='Черновик очищен. Лучший результат сохранён.';saveDispatch();renderDispatch()};
+ $('dispatchShip').onclick=shipDispatch;
+ window.addEventListener('storage',e=>{if(e.key===DISPATCH_KEY||e.key===null){loadDispatch();dsNote='План обновлён из хранилища.';if(screen==='career')renderDispatch()}})
+}
+
+function drawCareerHud(){
+ const c=activeContract(),m=careerMetrics(),parts=c?Object.entries(c.goal).map(([k,v])=>goalNames[k]+': '+m[k]+' / '+v):['Свободное производство'];
+ $('careerGoals').textContent=parts.join(' · ');$('careerTurns').textContent='Загрузки: '+m.pieces+(c?' / '+c.limit:'')+' · '+(c?'+ '+c.reward+' кр.':'Рекорд '+best);
+ const danger=grid.slice(0,4).some(r=>r.some(Boolean));$('dangerNotice').textContent=[danger?'⚠ Отсек близок к заполнению':null,c&&c.limit-m.pieces<=5?'⚠ Осталось загрузок: '+Math.max(0,c.limit-m.pieces):null,storageFailed?'⚠ Сохранение недоступно; экспортируйте со станции.':null].filter(Boolean).join(' · ')||'Режим печи штатный';$('well').classList.toggle('danger',danger);
+ $('careerGauge').hidden=!c;if(c){$('careerGauge').max=100;$('careerGauge').value=Math.floor(100*Object.entries(c.goal).reduce((a,[k,v])=>a+Math.min(1,m[k]/v),0)/Object.keys(c.goal).length)}
+ $('reserveState').textContent=careerRound.held?'Резерв: '+shapeNotes[Math.abs(careerRound.held.a[0][2])-1][0]:'Резерв пуст';
+ for(const key of Object.keys(equipmentDefs)){const el=$(key+'Ability');el.hidden=career.equipment[key]===0;el.textContent=equipmentDefs[key].icon+' '+({reserve:'Захват R',cool:'Охлаждение C',vent:'Шлюз V'})[key]+' · '+careerRound.charges[key]+(key==='cool'&&careerRound.slow?' (активно)':'');el.disabled=mode!=='play'||!careerRound.charges[key]||(key==='reserve'&&careerRound.holdUsed)||(key==='cool'&&careerRound.slow>0)}
+ $('equipmentControls').hidden=Object.values(career.equipment).every(x=>!x)
+}
+function resetCareer(){
+ if(screen!=='career'||!allowCareerWrite()||!confirm('Сбросить ВСЮ карьеру, кредиты, оборудование и планы диспетчерской? Классические рекорды и настройки останутся. Сначала можно экспортировать сохранение.'))return;
+ career=initialCareer();careerLoadError=false;if(saveCareer())applyCareerExtraData(defaultCareerExtraData());renderCareer()
+}
+/* ---- portable local save files ---- */
+function collectPortable(){
+ const records={};for(const type of Object.keys(gameTypes))for(const id of Object.keys(difficulties))records[recordKey(type,id)]=readBest(type,id);
+ return {format:'OrbitFoundry-save',version:1,career:copy(career),settings:copy(settings),stats:copy({...history,recent:recentGames}),records}
+}
+function validatePortable(v){
+ assertSave(exactFields(v,['format','version','career','settings','stats','records'])&&v.format==='OrbitFoundry-save'&&v.version===1,'Неподдерживаемый файл');
+ const c=validateCareer(v.career),s=v.settings;
+ assertSave(exactFields(s,['sound','ghost','difficulty','music'])&&typeof s.sound==='boolean'&&typeof s.ghost==='boolean'&&typeof s.music==='boolean'&&typeof s.difficulty==='string'&&Object.hasOwn(difficulties,s.difficulty),'Некорректные настройки');
+ const keys=Object.keys(history),stats=v.stats;
+ assertSave(exactFields(stats,[...keys,'recent'])&&Array.isArray(stats.recent)&&stats.recent.length<=20,'Некорректный журнал партий');
+ for(const k of keys){const r=stats[k];assertSave(exactFields(r,fields)&&fields.every(f=>int(r[f]))&&r.started>=r.won+r.lost+r.abandoned,'Некорректная статистика '+k)}
+ for(const r of stats.recent){assertSave(exactFields(r,['type','difficulty','result','at','score','lines','cores'])&&typeof r.type==='string'&&Object.hasOwn(gameTypes,r.type)&&typeof r.difficulty==='string'&&Object.hasOwn(difficulties,r.difficulty)&&['won','lost','abandoned'].includes(r.result)&&typeof r.at==='string'&&Number.isFinite(Date.parse(r.at))&&['score','lines','cores'].every(k=>int(r[k])),'Некорректная запись партии')}
+ const expected=Object.keys(collectPortable().records);assertSave(exactFields(v.records,expected)&&expected.every(k=>int(v.records[k])),'Некорректные рекорды');
+ return {career:c,settings:copy(s),stats:copy(stats),records:copy(v.records)}
+}
+function applyPortable(v){
+ const data=validatePortable(v);if(!allowCareerWrite())throw Error('Карьерное сохранение изменилось в другой вкладке. Загрузите его со станции.');
+ const previous=career;career=data.career;
+ if(!saveCareer()){career=previous;throw Error('Запись заблокирована: появилось более новое сохранение')}
+ careerLoadError=false;settings=data.settings;sound=settings.sound;saveSettings();
+ for(const k of Object.keys(history))history[k]=data.stats[k];recentGames.splice(0,recentGames.length,...data.stats.recent);saveStats();
+ for(const type of Object.keys(gameTypes))for(const id of Object.keys(difficulties)){const k=recordKey(type,id),best=Math.max(readBest(type,id),data.records[k]);sessionBests[k]=best;writeStorage(k,String(best))}
+ syncSettings();showScreen(screen==='career'?'career':'settings')
+}
+/* Release envelope: v1 stays independently valid, each v2 section is validated before any state is replaced. */
+function collectTransfer(){
+ return {format:'OrbitFoundry-save',version:2,base:collectPortable(),extras:{
+   sets:collectSetData(),levels:collectLevelData(),dispatch:collectCareerExtraData(),controls:mobilePref()
+ }};
+}
+function validateTransfer(v){
+ if(v?.version===1){const base=validatePortable(v);return {v:1,base,source:v}}
+ assertSave(exactFields(v,['format','version','base','extras'])&&v.format==='OrbitFoundry-save'&&v.version===2,'Неизвестная версия сохранения');
+ assertSave(exactFields(v.extras,['sets','levels','dispatch','controls']),'Неполные данные v2.0');
+ const base=validatePortable(v.base),x=v.extras;
+ assertSave(['buttons','gesture','hybrid','stick'].includes(x.controls),'Неизвестная схема управления');
+ return {v:2,source:v.base,base,sets:validateSetData(x.sets),levels:validateLevelData(x.levels),
+   dispatch:validateCareerExtraData(x.dispatch,base.career),controls:x.controls};
+}
+function applyTransfer(v){
+ const bundle=validateTransfer(v);
+ // A campaign may be unchanged while another open v2 tab updated the dispatcher.
+ // Reject before replacing any section. The user can reopen/review in one tab.
+ if(readStorage(DISPATCH_KEY)!==dsRaw)throw Error('Диспетчерская изменилась в другой вкладке. Обнови страницу перед импортом.');
+ // applyPortable checks for a stale open tab before touching any old game/record data.
+ applyPortable(bundle.source);
+ if(bundle.v===2){
+   applySetData(bundle.sets);applyLevelData(bundle.levels);applyCareerExtraData(bundle.dispatch);applyMobilePref(bundle.controls);
+ }else{
+   // Old campaigns have no proof for v2 dispatcher unlocks: never attach another career's results.
+   applyCareerExtraData(defaultCareerExtraData());
+ }
+ syncSettings();showScreen(screen==='career'?'career':'settings');
+}
+
+function exportSave(){
+ try{if(careerLoadError)throw Error('Карьерное сохранение повреждено. Исходная запись не заменена.');const data=collectTransfer();validateTransfer(data);const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='OrbitFoundry-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);$('transferNotice').textContent='Файл сохранения подготовлен.'}
+ catch(e){$('transferNotice').textContent='Экспорт не выполнен: '+e.message}
+}
+async function importSave(file){
+ if(!file)return;
+ try{
+  if(file.size>1024*1024)throw Error('Файл больше 1 МБ');const v=JSON.parse(await file.text());const bundle=validateTransfer(v);if(screen!=='settings')throw Error('Вернитесь в настройки и повторите импорт');
+  if(!confirm(bundle.v===1?
+   'Файл v1: заменить карьеру, настройки и промышленный журнал? Диспетчерская старой кампании очистится. Уровни, управление и новые наборы останутся. Рекорды не уменьшаются.':
+   'Заменить карьеру, задания диспетчерской, уровни, журналы и настройки данными из файла v2? Рекорды Смены и Бесконечной не уменьшатся.'))return;
+  applyTransfer(v);$('transferNotice').textContent=storageFailed?'Сохранение загружено в память; локальное хранилище недоступно.':'Сохранение загружено.';
+ }catch(e){$('transferNotice').textContent='Импорт отклонён: '+e.message}
+ finally{$('saveInput').value=''}
+}
+function bindCareer(){
+ bindDispatch();
+ $('openCareer').onclick=()=>showScreen('career');$('backCareer').onclick=()=>showScreen('menu');
+ $('careerStart').onclick=()=>beginCareer(career.completed.length);$('careerReload').onclick=reloadCareer;$('careerResume').onclick=continueCareer;$('careerFree').onclick=()=>beginCareer('free');$('careerAbandon').onclick=abandonCareer;$('careerReset').onclick=resetCareer;
+ for(const key of Object.keys(equipmentDefs))$(key+'Ability').onclick=()=>equipmentAction(key);
+ $('exportSave').onclick=exportSave;$('importSave').onclick=()=>$('saveInput').click();$('saveInput').onchange=()=>importSave($('saveInput').files?.[0]);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)snapshotCareer()});window.addEventListener('beforeunload',snapshotCareer);window.addEventListener('storage',e=>{if(e.key===physicalSlot(CAREER_KEY)||e.key===null)allowCareerWrite()});
+}
+/* ---- Synthesized sound; no network or asset downloads ---- */
+function cue(kind){
+ if(!sound)return;
+ try{
+  audio??=new AudioContext();const seq={melt:[330,495,660],line:[440,660],reward:[392,523,659,784],alarm:[165,123],equip:[294,440],music:[147,220,294]}[kind]||[420];
+  seq.forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.065;o.type=kind==='alarm'?'triangle':'sine';o.frequency.value=f;o.connect(g);g.connect(audio.destination);g.gain.setValueAtTime(kind==='music'?.014:.035,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.start(t);o.stop(t+.19)})
+ }catch{}
+}
+
+/* Operator handset. Input is routed exclusively through action(); no alternate game state. */
+const M_PREF='orbit-foundry-control-v2', M_SCHEMES={
+ buttons:['Кнопки','Движение слева, поворот и сброс справа. Влево, вправо и вниз можно удерживать.'],
+ gesture:['Жесты','Касание поля поворачивает. Веди вбок для сдвига, вниз для мягкого спуска. Быстрый длинный свайп вверх и отпускание сбрасывают.'],
+ hybrid:['Гибрид','Веди пальцем по площадке слева или по полю: вбок для сдвига, вниз для мягкого спуска. Касание поворачивает. Сброс только отдельной кнопкой.'],
+ stick:['Джойстик','Левый палец сдвигает рычаг вбок или вниз. Удержание повторяет ход. Правый палец поворачивает или сбрасывает.']
+};
+let touchMode='hybrid';
+{const pref=readStorage(M_PREF);if(Object.hasOwn(M_SCHEMES,pref))touchMode=pref}
+function mobilePref(){return touchMode}
+function applyMobilePref(v){
+ if(typeof v!=='string'||!Object.hasOwn(M_SCHEMES,v))return false;
+ touchMode=v;writeStorage(M_PREF,v);if(document.documentElement)paintTouchPref();return true
+}
+function paintTouchPref(){
+ $('gameScreen').dataset.control=touchMode;
+ for(const id of ['controlScheme','liveScheme'])$(id).value=touchMode;
+ for(const id of ['controlHelp','liveHelp'])$(id).textContent=M_SCHEMES[touchMode][1];
+ $('touchHint').textContent=touchMode==='gesture'?'Тап ↻  ·  Вбок ← →  ·  Вниз ↓  ·  Длинный свайп вверх: сброс':'←  Зона сдвига  →\nТап: поворот';
+}
+function bindTouchDeck(){
+ if(!document.documentElement)return; // The nonvisual rules harness has no pointer surface.
+ paintTouchPref();
+ let releaseAll=()=>{};
+ for(const id of ['controlScheme','liveScheme'])$(id).onchange=e=>{releaseAll();applyMobilePref(e.target.value)};
+ const dialog=$('touchDialog');
+ const quick=()=>{$('touchSound').textContent=sound?'Звук: вкл.':'Звук: выкл.';$('touchGhost').textContent=settings.ghost?'Призрак: вкл.':'Призрак: выкл.'};
+ $('touchConfig').onclick=()=>{releaseAll();if(mode==='play')pause();paintTouchPref();quick();if(!dialog.open)dialog.showModal()};
+ $('touchClose').onclick=()=>dialog.close();dialog.addEventListener('keydown',e=>e.stopPropagation());
+ $('touchSound').onclick=()=>{setSound(!sound);quick()};$('touchGhost').onclick=()=>{setGhost(!settings.ghost);quick()};
+ if(!window.PointerEvent){ // Fall back to the original accessible click buttons.
+  $('gameScreen').dataset.control='buttons';for(const id of ['controlScheme','liveScheme']){$(id).value='buttons';$(id).disabled=true}for(const id of ['controlHelp','liveHelp'])$(id).textContent='Этот браузер поддерживает только кнопочную схему.';return
+ }
+ const pressed=new Map(),board=$('board'),pad=$('stickPad'),knob=$('stickKnob'),touches=new Set();
+ const canAct=()=>screen==='game'&&mode==='play'&&!dialog.open;
+ let drag=null,stick=null,two=false;
+ const capture=(el,id)=>{try{el.setPointerCapture(id)}catch{}};
+ const remove=(id)=>{const h=pressed.get(id);if(!h)return;clearTimeout(h.timer);if(h.el)h.el.classList.remove('held');pressed.delete(id)};
+ const enter=(id,a,el)=>{
+  remove(id);if(!a||!canAct())return;const h={el,timer:0,a};pressed.set(id,h);if(el)el.classList.add('held');
+  const one=()=>{if(!canAct()){remove(id);return false}const prevNext=next;action(a);return next===prevNext&&canAct()};
+  if(!one())return;
+  if('lrd'.includes(a)){
+   const repeat=()=>{if(pressed.get(id)!==h)return;if(one())h.timer=setTimeout(repeat,85);else remove(id)};
+   h.timer=setTimeout(repeat,230)
+  }
+ };
+ const resetKnob=()=>{knob.style.removeProperty('--jx');knob.style.removeProperty('--jy')};
+ releaseAll=()=>{for(const id of [...pressed.keys()])remove(id);touches.clear();two=false;drag=null;stick=null;resetKnob()};
+ const cancelled=id=>{remove(id);touches.delete(id);if(drag?.id===id)drag=null;if(stick?.id===id){stick=null;resetKnob()}if(!touches.size)two=false};
+ const inside=(el,x,y)=>{const r=el.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom};
+ // Mobile browsers may suppress the first synthesized click directly after a swipe.
+ // Stationary header controls commit once on a clean finger lift. Native mouse/keyboard remain intact.
+ for(const b of document.querySelectorAll('#gameScreen .game-actions button')){
+  let tap=null,last=-Infinity;
+  b.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.isPrimary){tap={id:e.pointerId,x:e.clientX,y:e.clientY};capture(b,e.pointerId)}});
+  b.addEventListener('pointermove',e=>{if(tap?.id===e.pointerId&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>11)tap=null});
+  b.addEventListener('pointerup',e=>{if(tap?.id!==e.pointerId)return;tap=null;if(!inside(b,e.clientX,e.clientY))return;
+   e.preventDefault();last=performance.now();b.click()});
+  for(const n of ['pointercancel','lostpointercapture'])b.addEventListener(n,e=>{if(tap?.id===e.pointerId)tap=null});
+  b.addEventListener('click',e=>{if(e.detail!==0&&performance.now()-last<650){e.preventDefault();e.stopImmediatePropagation()}},true);
+ }
+ for(const b of document.querySelectorAll('#touchDeck [data-a]')){
+  const a=b.dataset.a;
+  b.onclick=e=>{if(e.detail===0&&canAct())action(a)}; // AT or keyboard activation; native pointer click was handled below.
+  b.addEventListener('pointerdown',e=>{
+   if(e.button!==0||!canAct())return;e.preventDefault();capture(b,e.pointerId);
+   if([...pressed.values()].some(q=>q.el===b))return;
+   if(a==='f'||a==='t'){pressed.set(e.pointerId,{el:b,a,timer:0});b.classList.add('held')}
+   else enter(e.pointerId,a,b);
+  });
+  b.addEventListener('pointermove',e=>{if(pressed.get(e.pointerId)?.el===b&&!inside(b,e.clientX,e.clientY))remove(e.pointerId)});
+  b.addEventListener('pointerup',e=>{const h=pressed.get(e.pointerId);if(!h||h.el!==b)return;e.preventDefault();remove(e.pointerId);
+   if((a==='f'||a==='t')&&canAct()&&inside(b,e.clientX,e.clientY))action(a)});
+  b.addEventListener('pointercancel',e=>cancelled(e.pointerId));b.addEventListener('lostpointercapture',e=>cancelled(e.pointerId));
+ }
+ const handleStick=(e,first)=>{
+  if(touchMode!=='stick'||!canAct())return;if(first){if(e.button!==0||stick)return;e.preventDefault();capture(pad,e.pointerId);stick={id:e.pointerId,a:''}}
+  if(!stick||stick.id!==e.pointerId)return;const r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+  const dx=Math.abs(x),dy=Math.abs(y),zone=Math.min(14,r.height*.19);
+  const a=Math.max(dx,dy)<zone?'':dx>dy*1.1?(x>0?'r':'l'):y>zone&&dy>dx*1.1?'d':'';
+  knob.style.setProperty('--jx',Math.max(-r.width*.29,Math.min(r.width*.29,x))+'px');knob.style.setProperty('--jy',Math.max(-r.height*.21,Math.min(r.height*.21,y))+'px');
+  if(stick.a!==a){stick.a=a;enter(e.pointerId,a,null)}
+ };
+ pad.addEventListener('pointerdown',e=>handleStick(e,true));pad.addEventListener('pointermove',e=>handleStick(e,false));
+ for(const n of ['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(n,e=>cancelled(e.pointerId));
+ for(const surface of [board,$('touchHint')]){
+ surface.addEventListener('pointerdown',e=>{
+  if(e.button!==0||!['gesture','hybrid'].includes(touchMode)||!canAct()||e.pointerType==='mouse')return;
+  e.preventDefault();capture(surface,e.pointerId);touches.add(e.pointerId);
+  if(touches.size!==1||two){two=true;drag=null;return}
+  const cell=board.getBoundingClientRect().width/9;drag={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,t:e.timeStamp,step:Math.max(14,cell*.82),slop:Math.max(7,cell*.2),axis:null,peak:0,spent:false}
+ });
+ const motion=e=>{
+  const q=drag;if(!q||q.id!==e.pointerId||two||!canAct())return;
+  const x=e.clientX-q.x,y=e.clientY-q.y,ax=Math.abs(x),ay=Math.abs(y);q.peak=Math.max(q.peak,ax,ay);
+  if(!q.axis&&Math.max(ax,ay)>q.slop){if(ax>1.18*ay)q.axis='x';else if(ay>1.18*ax)q.axis=y>0?'d':'u';}
+  if(q.axis==='x'){let n=Math.trunc((e.clientX-q.lastX)/q.step);q.lastX+=n*q.step;for(let i=0;i<Math.min(9,Math.abs(n));i++)action(n>0?'r':'l')}
+  if(q.axis==='d'&&!q.spent){const n=Math.max(0,Math.floor((e.clientY-q.lastY)/q.step));q.lastY+=n*q.step;for(let i=0;i<Math.min(16,n);i++){const prev=next;action('d');if(next!==prev||!canAct()){q.spent=true;break}}}
+ };
+ surface.addEventListener('pointermove',motion);surface.addEventListener('pointerup',e=>{
+  const q=drag;if(q&&q.id===e.pointerId&&canAct()&&!two){
+   motion(e);const x=e.clientX-q.x,y=e.clientY-q.y,dt=e.timeStamp-q.t;
+   if(!q.axis&&q.peak<=q.slop&&dt<410)action('t');
+   else if(touchMode==='gesture'&&q.axis==='u'&&-y>=Math.max(64,q.step*2.35)&&-y>Math.abs(x)*1.7&&dt<=550)action('f')
+  }cancelled(e.pointerId)
+ });
+ for(const n of ['pointercancel','lostpointercapture'])surface.addEventListener(n,e=>cancelled(e.pointerId));
+ }
+ window.addEventListener('blur',releaseAll);window.addEventListener('pagehide',releaseAll);window.addEventListener('resize',releaseAll);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll()});
+ document.addEventListener('keydown',e=>{if(['Escape','Enter'].includes(e.code))releaseAll()},true);
+ document.addEventListener('click',e=>{if(e.target.closest?.('#pause,#go,#exitGame,#touchConfig'))releaseAll()},true);
+}
+bindTouchDeck();
+
+/* ORBIT / Levels. Fixed seeds, authored drill stock, and checkpoints between drills.
+   The same core handles every movement/rotation/clear; the drill watches resolved rows. */
+const LEVEL_KEY='orbit-foundry-levels-v2';
+const levelZones=['01 / Приёмная линия','02 / Линия лома','03 / Сборочный док'];
+const levelSetLabels={classic:'Классический',industrial:'Промышленный',mixed:'Смешанный'};
+const levelGoalLabels={lines:'Ряды',cores:'Ядра',seals:'Метки',multi:'Пакеты 2+',score:'Очки'};
+// Stock is bottom-aligned; '.' empty, '#' scrap, '*' gold core, '@' survey mark (ordinary scrap).
+const levelDefs=[
+ ['Первый ковш','classic','easy',10,['#####..##','#####..##'],{lines:1},6,1,3,'Квадрат уже подходит к вырезу. Подвинь его на две клетки вправо и сбрось, чтобы замкнуть ряд.'],
+ ['Игольное ушко','classic','easy',9,['#.#######','#.#######','#.@######','#.#######'],{seals:1},10,1,4,'Поверни длинную балку вертикально и опусти в шахту слева. Медная метка уйдёт, когда исчезнет её ряд.'],
+ ['На два фронта','classic','easy',11,['###...###','####.####','##*#.@###'],{cores:2,lines:2},16,2,6,'Звезда засчитывается только в расплавленном ряду. Ищи посадку для Т, не обязательно прямо под местом её появления.'],
+ ['Разбор причала','classic','normal',10,['##..##@##','##..#####','##@...###'],{seals:2,lines:5},25,12,18,'Две метки на разной глубине. Сначала расчисти верхний слой, не закрывая нижние полости.'],
+ ['Короткий захват','industrial','easy',7,['#..#*####','##..###@#'],{seals:1,cores:2},19,2,9,'Пошёл негабарит: в мешке теперь девять заводских форм. Начни с домино, оставь место для крупных деталей.'],
+ ['Скоба в паз','industrial','normal',4,['###...###','###.#.#@#','##.##...#'],{multi:1,seals:1},24,1,7,'Скоба накрывает зубец. Выровняй её и найди поворот, который уберёт сразу два ряда.'],
+ ['Медная жила','industrial','normal',0,['##@...###','#@##..###','##@#..###'],{seals:3,lines:5},34,12,24,'Три метки в ломе. Не спеши за очками: оставляй проход к самому нижнему слою.'],
+ ['Чистый тигель','industrial','normal',1,[],{lines:5,cores:4},34,13,23,'Чистый отсек без подарочных ядер. Строй основание сам и следи за следующей необычной формой.'],
+ ['Стыковка линий','mixed','normal',9,['####.####','###@.####','####.####','####.*###'],{multi:1,cores:6,lines:7},32,10,22,'Сошлись обе линии: стандартные тетромино и заводские детали в одной очереди. Начни с глубокой шахты.'],
+ ['Обратная тяга','mixed','normal',12,['####..###','##..#.@##','##..##.@#','..##.#@.#'],{seals:3,lines:6},43,21,30,'Нижняя жила почти закрыта. Предпросмотр помогает решить, какое отверстие оставить под следующий груз.'],
+ ['Пакетный спуск','mixed','hard',0,['####..###','####..###','##*..####'],{multi:2,lines:6},47,22,32,'Две раздельные пакетные плавки. Не закрывай последний просвет слишком рано: накопи по два готовых горизонта.'],
+ ['Пуск дока','mixed','hard',11,['###...###','####.####','####..@##'],{seals:1,lines:10,cores:12,multi:1},52,20,36,'Финальный пуск: вскрой отмеченную заготовку и закончи отгрузку металла и ядер одним заходом.']
+].map(([name,set,speed,first,stock,goal,cap,gold,silver,hint],id)=>({name,set,speed,first,stock,goal,cap,gold,silver,hint,id,seed:(0x20261224+id*1109)>>>0}));
+let levelProgress={version:1,records:[]},levelLocalDamaged=false,levelSelected=0,levelRound=null,levelSeed=1;
+function levelRandom(){levelSeed=(Math.imul(levelSeed,1664525)+1013904223)>>>0;return levelSeed/4294967296}
+function levelGrade(def,turns){return turns<=def.gold?3:turns<=def.silver?2:1}
+function levelStars(n){return '★'.repeat(n)+'☆'.repeat(3-n)}
+function validateLevelData(v){
+ if(!exactFields(v,['version','records'])||v.version!==1||!Array.isArray(v.records)||v.records.length>levelDefs.length)throw Error('Некорректный маршрут уровней');
+ const records=v.records.map((r,i)=>{
+  if(!exactFields(r,['bestTurns','bestScore'])||!int(r.bestTurns,1,levelDefs[i].cap)||!int(r.bestScore,10,levelDefs[i].cap*7500)||r.bestScore%10)throw Error('Некорректный результат участка '+(i+1));
+  return {bestTurns:r.bestTurns,bestScore:r.bestScore}
+ });
+ return {version:1,records}
+}
+function collectLevelData(){return validateLevelData(levelProgress)}
+function applyLevelData(data){levelProgress=validateLevelData(data);levelLocalDamaged=false;writeStorage(LEVEL_KEY,JSON.stringify(levelProgress))}
+function loadLevels(){
+ const raw=readStorage(LEVEL_KEY);if(raw===null)return;
+ try{levelProgress=validateLevelData(JSON.parse(raw))}catch{levelLocalDamaged=true}
+}
+function saveLevelWin(def){
+ const data=levelProgress;
+ // Merge independent victories from another tab, do not discard higher marks.
+ if(!levelLocalDamaged){const raw=readStorage(LEVEL_KEY);if(raw!==null)try{
+   const fresh=validateLevelData(JSON.parse(raw));fresh.records.forEach((v,i)=>{const a=data.records[i];data.records[i]=a?{bestTurns:Math.min(a.bestTurns,v.bestTurns),bestScore:Math.max(a.bestScore,v.bestScore)}:v})
+ }catch{levelLocalDamaged=true}}
+ const r=data.records[def.id];data.records[def.id]={bestTurns:Math.min(r?.bestTurns??Infinity,levelRound.turns),bestScore:Math.max(r?.bestScore??0,score)};
+ if(!levelLocalDamaged)writeStorage(LEVEL_KEY,JSON.stringify(data))
+}
+function levelGoalText(def,values){return Object.entries(def.goal).map(([k,v])=>levelGoalLabels[k]+': '+(values?Math.min(v,values[k])+'/':'')+v).join(' · ')}
+function levelMapArt(def){
+ const cv=$('levelPreview'),c=cv.getContext('2d'),size=14,offset=9;c.fillStyle='#0a1823';c.fillRect(0,0,144,144);
+ for(let y=0;y<9;y++)for(let x=0;x<9;x++){
+  const char=def.stock[y-(9-def.stock.length)]?.[x]||'.',px=offset+x*size,py=offset+y*size;
+  c.fillStyle=char==='.'?'#112530':char==='@'?'#ffbf6a':char==='*'?'#ffe593':'#457783';c.fillRect(px,py,size-1,size-1);
+  if(char==='@'){c.fillStyle='#493621';c.fillRect(px+3,py+5,7,3)}
+ }
+}
+function selectLevel(id){
+ if(!int(id,0,levelDefs.length-1)||id>levelProgress.records.length)return;
+ levelSelected=id;renderLevelMap();$('levelStart').focus?.({preventScroll:true})
+}
+function renderLevelMap(){
+ const completed=levelProgress.records.length;
+ if(!int(levelSelected,0,Math.min(completed,levelDefs.length-1)))levelSelected=Math.min(completed,levelDefs.length-1);
+ const def=levelDefs[levelSelected],r=levelProgress.records[levelSelected],grade=levelProgress.records.reduce((n,r,i)=>n+levelGrade(levelDefs[i],r.bestTurns),0);
+ $('levelCompletion').textContent=completed+'/'+levelDefs.length+' пройдено · ★ '+grade+'/'+levelDefs.length*3;
+ $('levelId').textContent='Участок '+String(def.id+1).padStart(2,'0')+' / '+levelSetLabels[def.set]+' · '+difficulties[def.speed].name;
+ $('levelName').textContent=def.name;$('levelBrief').textContent=def.hint;$('levelTarget').textContent=levelGoalText(def)+' · Лимит: '+def.cap;
+ $('levelRating').textContent=(r?'Рекорд: '+r.bestTurns+' загр. · '+r.bestScore+' очк. · ':'')+'★★★ до '+def.gold+' загр. · ★★ до '+def.silver+' · ★ за прохождение';
+ $('levelStart').textContent=r?'Повторить участок':'Начать участок';levelMapArt(def);
+ const map=$('levelMap');map.replaceChildren();
+ for(let z=0;z<3;z++){
+  const zone=create('div','level-zone'),nodes=create('div','level-nodes');zone.append(create('small','',levelZones[z]),nodes);
+  levelDefs.slice(4*z,4*z+4).forEach(d=>{
+   const rec=levelProgress.records[d.id],button=create('button','level-node');
+   button.disabled=d.id>completed;button.setAttribute('data-level',String(d.id));button.setAttribute('aria-pressed',String(d.id===levelSelected));
+   button.append(create('span','',String(d.id+1).padStart(2,'0')+' / '+(rec?levelStars(levelGrade(d,rec.bestTurns)):button.disabled?'закрыт':'открыт')),create('b','',d.name));
+   button.onclick=()=>selectLevel(d.id);nodes.append(button)
+  });map.append(zone)
+ }
+ $('levelNotice').textContent=levelLocalDamaged?'Исходный повреждённый прогресс не перезаписывается. Победы пока в памяти; сохраните экспорт.':'Очередь каждого участка повторяется. Рейтинг за меньшее число загрузок; очки сохраняются отдельно. Непройденный участок начинается заново.'
+}
+function openLevelMap(id=Math.min(levelProgress.records.length,levelDefs.length-1)){levelSelected=id;mode='ready';showScreen('levels')}
+function levelValues(){return {score,cores,lines,multi:levelRound.multi,seals:levelRound.seals}}
+function beginLevel(id=levelSelected){
+ if(!int(id,0,levelDefs.length-1)||id>levelProgress.records.length||!(screen==='levels'||(gameType==='level'&&screen==='game'&&['won','lost'].includes(mode))))return;
+ const def=levelDefs[id];levelSelected=id;levelSeed=def.seed;levelRound={turns:0,multi:0,seals:0,marks:[]};
+ gameType='level';activeSet=def.set;difficultyId=def.speed;difficulty=difficulties[def.speed];best=levelProgress.records[id]?.bestScore||0;
+ score=cores=lines=0;bag=[];grid=Array.from({length:15},row);
+ def.stock.forEach((line,j)=>[...line].forEach((ch,x)=>{if(ch==='.')return;const y=15-def.stock.length+j;grid[y][x]=(ch==='*'?-1:1)*(1+(x+j)%5);if(ch==='@')levelRound.marks.push([x,y])}));
+ const a=shapeCells(def.first);a[Math.floor(a.length/2)][2]*=-1;p={a,x:Math.floor((9-width(a))/2),y:0};next=make();
+ mode='play';showScreen('game');$('roundHudCaption').textContent='Цели участка';$('gameLabel').textContent='◈ ORBIT / УЧАСТОК '+String(id+1).padStart(2,'0');$('gameTitle').textContent=def.name;
+ $('exitGame').textContent='← Участки';$('recordLabel').textContent='Лучший счёт';$('careerHud').hidden=false;$('equipmentControls').hidden=true;$('levelRetry').hidden=true;
+ resumeLevel()
+}
+function resumeLevel(){
+ mode='play';$('veil').hidden=true;$('difficultyPanel').hidden=true;$('difficulty').disabled=true;$('pause').disabled=false;
+ $('pause').textContent='Ⅱ Пауза';last=performance.now();draw()
+}
+function levelFusedRows(full){
+ if(!full.length||!levelRound)return;
+ const removed=new Set(full.map(r=>grid.indexOf(r)));
+ levelRound.marks=levelRound.marks.filter(m=>{
+   if(removed.has(m[1])){levelRound.seals++;return false}
+   let fall=0;for(const y of removed)if(y>m[1])fall++;m[1]+=fall;return true
+ })
+}
+function drawLevel(){
+ const def=levelDefs[levelSelected],v=levelValues(),entries=Object.entries(def.goal);$('power').textContent=String(cores);
+ for(const [x,y] of levelRound.marks){
+  ctx.save();ctx.translate(x*60,y*60);ctx.fillStyle='#352412';ctx.fillRect(6,5,22,18);ctx.fillStyle='#ffc170';ctx.fillRect(9,8,16,3);ctx.fillRect(9,15,16,3);ctx.restore()
+ }
+ $('careerGoals').textContent=levelGoalText(def,v);$('careerGauge').value=Math.round(entries.reduce((n,[k,t])=>n+Math.min(1,v[k]/t),0)*100/entries.length);
+ $('careerTurns').textContent='Загрузки: '+levelRound.turns+' / '+def.cap;
+ const left=def.cap-levelRound.turns;$('dangerNotice').textContent=left<=3&&mode==='play'?'Осталось загрузок: '+left:'';
+ $('well').classList.toggle('danger',left<=3&&mode==='play');
+}
+function levelAfterLock(n){
+ const d=levelDefs[levelSelected];levelRound.turns++;if(n>=2)levelRound.multi++;
+ const complete=Object.entries(d.goal).every(([k,v])=>levelValues()[k]>=v);
+ if(!complete&&fits(p)&&levelRound.turns<d.cap)return;
+ if(complete){
+  saveLevelWin(d);best=levelProgress.records[d.id].bestScore;
+  overlay('won',levelStars(levelGrade(d,levelRound.turns))+' Участок пройден',d.name+' · '+levelRound.turns+' загр. · '+score+' очков',d.id===levelDefs.length-1?'К карте':'Следующий участок →');
+  $('levelRetry').hidden=false
+ }else overlay('lost',!fits(p)?'Отсек заполнен':'Загрузки закончились',levelGoalText(d,levelValues())+'. Расклад при повторе тот же.','Повторить участок');
+ $('difficultyPanel').hidden=true;$('difficulty').disabled=true
+}
+function levelMainCommand(){
+ if(mode==='paused')resumeLevel();else if(mode==='lost')beginLevel();else if(mode==='won')openLevelMap(Math.min(levelDefs.length-1,levelSelected+1))
+}
+function levelExit(){
+ if(mode==='play'||mode==='paused'){const wasPlaying=mode==='play';if(wasPlaying)pause();
+ if(!confirm('Вернуться к карте? Эта попытка начнётся заново; пройденные участки сохранятся.')){if(wasPlaying)resumeLevel();return}}
+ openLevelMap(levelSelected)
+}
+function bindLevels(){
+ $('openLevels').onclick=()=>openLevelMap();$('backLevels').onclick=()=>{mode='ready';showScreen('menu')};
+ $('levelStart').onclick=()=>beginLevel();$('levelRetry').onclick=()=>{if(gameType==='level'&&mode==='won')beginLevel()}
+}
+
+loadLevels();bindLevels();loadCareer();bindCareer();$('careerExport').onclick=()=>{exportSave();$('careerNotice').textContent=$('transferNotice').textContent};$('difficulty').value=settings.difficulty;applyDifficulty();reset();renderGuide();syncSettings();showScreen('menu');requestAnimationFrame(tick);
+</script></html>

@@ -1,0 +1,238 @@
+{
+  "suites": {
+    "preservation": "PASS",
+    "release-gate": "PASS",
+    "portfolio-desktop": "PASS",
+    "portfolio-mobile": "PASS",
+    "portfolio-narrow": "PASS",
+    "local-fallback": "PASS",
+    "astromine-desktop": "PASS",
+    "astromine-mobile": "PASS",
+    "orbitfoundry-desktop": "PASS",
+    "orbitfoundry-mobile": "PASS"
+  },
+  "files": {
+    "preserved": {
+      "old/scene.js": "ed084523e0dfa17cf0f67be4d02284b7a645b5c17bce6dd55431b38203451eaf",
+      "old/index.html": "692c04c3ffbffb82743bdbd6903743241ae3500a42173da3a3eb35e8a4af8dd7",
+      "old/styles.css": "43c1d36af8d266ab9564042390d67220a045895eb8cfe332a09e809ea720f154",
+      "old/ui.js": "d6c4546f9c96aa3950bfd0db5db4734ee6b07d478cc5126ab3e708c0d30d01ab",
+      "old/probe.html": "c9cc0172e3df3fb160f694ad36cbaaedfd7b796e704431b50868523db43b5c60",
+      "old/game.js": "5f48177592327fc50785e0811922d637c6067a148d5ec55236c46317d2bbe7f7",
+      "new/scene.js": "ed084523e0dfa17cf0f67be4d02284b7a645b5c17bce6dd55431b38203451eaf",
+      "new/index.html": "cb30c1b0f59e37b155d1c3b45885ab8f50f1e71ae2416b77a892a3c9a51683dd",
+      "new/styles.css": "43c1d36af8d266ab9564042390d67220a045895eb8cfe332a09e809ea720f154",
+      "new/ui.js": "5b3e9f2409cc9cead3ad81ca7a3ac30689cfb564224bd8bf17de291361b40dd7",
+      "new/probe.html": "f7e687f5d0d3dd0cb90970b2e5ac78787cc58c236f452976ef52f7e08815e445",
+      "new/game.js": "9aabd9f145862c6e00120af65270ae21b675aea26c2006f8f82e075a4f710210",
+      "probe.js": "4ec8b3e6d29a1a0a3c51f2b23e4f5654933fb331e53837f0158e74ef036df593",
+      "orbit/index.html": "b19175acc3f36b13756d972c09f41a40d7cca5d12de4b4501ebca4fe73134384",
+      "docs/Ubity-Junior-QA.pdf": "3f175054aee5e22cf2517f1951e8abaab8a11965ce1c05d040b7d72c5cb0342d",
+      "docs/Ubity-Portfolio.pdf": "fbffb0cefaa70abab9b1b55f145d48dccb9438748abefa3e95afe44f1496f21a",
+      "docs/Ubity-QA.pdf": "af04515abd798ace52f99a1a4ee7438546a14e38b902a174587cdf242931f7a0",
+      "docs/QA-evidence.zip": "24c7b8675ec0a13a9793fb8e93d0c21962579f435d27bfe3b04b77d8f4493ded",
+      "docs/Research.txt": "8abfb68db6ef67e3a8c55c2ef8dbfd05553e4a59d49bb287b1691d874151c0b6",
+      "docs/GERDA-PILOT.txt": "3d5738c2688e126c0aafe0156bf72d6ab75bc9707a5f817d3f7b1a16300fb8c0"
+    },
+    "release_sha": {
+      "ubity-lab": "9427762b15e0933599d63bbf97b4b8a9c724fd744419e48f18531a6d5288d53c",
+      "astromine": "cb30c1b0f59e37b155d1c3b45885ab8f50f1e71ae2416b77a892a3c9a51683dd",
+      "orbitfoundry": "4b09d3c8b76b24512196d09093eb096dc8e8fc33bf71799673ddd9b8592fe18e"
+    },
+    "desktop": {
+      "local_refs": [
+        "docs/BUG-306.pdf",
+        "docs/GERDA-PILOT.txt",
+        "docs/QA-evidence-1.1.zip",
+        "docs/QA-evidence.zip",
+        "docs/Research.txt",
+        "docs/Ubity-Junior-QA.pdf",
+        "docs/Ubity-LAB-v1.1-Portfolio.pdf",
+        "docs/Ubity-Portfolio.pdf",
+        "docs/Ubity-QA.pdf",
+        "lab.css",
+        "lab.js",
+        "launch-links.js",
+        "media/bug306-after.png",
+        "media/bug306-before.png",
+        "media/builder.png",
+        "media/eight.png",
+        "media/lab.svg",
+        "media/logo.svg",
+        "media/market.png",
+        "media/orbit-mobile.png",
+        "media/orbit.png",
+        "media/seven.png",
+        "new/index.html",
+        "old/index.html",
+        "play/astromine/index.html",
+        "play/orbitfoundry/index.html"
+      ],
+      "external_refs": [
+        "https://github.com/UbityK/ubity-lab"
+      ]
+    },
+    "mobile": {
+      "local_refs": [
+        "docs/BUG-306.pdf",
+        "docs/GERDA-PILOT.txt",
+        "docs/QA-evidence-1.1.zip",
+        "docs/QA-evidence.zip",
+        "docs/Research.txt",
+        "docs/Ubity-Junior-QA.pdf",
+        "docs/Ubity-LAB-v1.1-Portfolio.pdf",
+        "docs/Ubity-Portfolio.pdf",
+        "docs/Ubity-QA.pdf",
+        "lab.css",
+        "lab.js",
+        "launch-links.js",
+        "media/bug306-after.png",
+        "media/bug306-before.png",
+        "media/builder.png",
+        "media/eight.png",
+        "media/lab.svg",
+        "media/logo.svg",
+        "media/market.png",
+        "media/orbit-mobile.png",
+        "media/orbit.png",
+        "media/seven.png",
+        "new/index.html",
+        "old/index.html",
+        "play/astromine/index.html",
+        "play/orbitfoundry/index.html"
+      ],
+      "external_refs": [
+        "https://github.com/UbityK/ubity-lab"
+      ]
+    }
+  },
+  "layout": {
+    "desktop": {
+      "vw": 1366,
+      "vh": 900,
+      "w": 1366,
+      "h": 5160
+    },
+    "desktop-after": {
+      "vw": 1366,
+      "vh": 900,
+      "w": 1366,
+      "h": 5160
+    },
+    "mobile": {
+      "vw": 390,
+      "vh": 844,
+      "w": 390,
+      "h": 7332
+    },
+    "mobile-after": {
+      "vw": 390,
+      "vh": 844,
+      "w": 390,
+      "h": 7332
+    },
+    "portfolio-320x568": {
+      "vw": 320,
+      "vh": 568,
+      "w": 320,
+      "h": 8084
+    },
+    "portfolio-844x390": {
+      "vw": 844,
+      "vh": 390,
+      "w": 844,
+      "h": 5377
+    },
+    "astromine-desktop": {
+      "vw": 1280,
+      "vh": 720,
+      "w": 1280,
+      "h": 1483
+    },
+    "astromine-mobile": {
+      "vw": 390,
+      "vh": 844,
+      "w": 390,
+      "h": 1752
+    },
+    "orbitfoundry-desktop": {
+      "vw": 1280,
+      "vh": 720,
+      "w": 1280,
+      "h": 720
+    },
+    "orbitfoundry-mobile": {
+      "vw": 390,
+      "vh": 844,
+      "w": 390,
+      "h": 844
+    }
+  },
+  "resources": {
+    "desktop": {
+      "errors": [],
+      "failed": [],
+      "external": []
+    },
+    "mobile": {
+      "errors": [],
+      "failed": [],
+      "external": []
+    },
+    "portfolio-320x568": {
+      "errors": [],
+      "failed": [],
+      "external": []
+    },
+    "portfolio-844x390": {
+      "errors": [],
+      "failed": [],
+      "external": []
+    },
+    "local-fallback": {
+      "errors": [],
+      "failed": [],
+      "external": []
+    },
+    "astromine-desktop": {
+      "errors": [],
+      "failed": [],
+      "external": []
+    },
+    "astromine-mobile": {
+      "errors": [],
+      "failed": [],
+      "external": []
+    },
+    "orbitfoundry-desktop": {
+      "errors": [],
+      "failed": [],
+      "external": []
+    },
+    "orbitfoundry-mobile": {
+      "errors": [],
+      "failed": [],
+      "external": []
+    }
+  },
+  "release_gate": [
+    {
+      "origin": "https://ubityk.github.io",
+      "path": "/ubity-lab/",
+      "primary": "siblings",
+      "result": "PASS"
+    },
+    {
+      "origin": "https://example.invalid",
+      "path": "/ubity-lab/",
+      "primary": "local",
+      "result": "PASS"
+    },
+    {
+      "origin": "https://ubityk.github.io",
+      "path": "/preview/",
+      "primary": "local",
+      "result": "PASS"
+    }
+  ]
+}
