@@ -1,0 +1,393 @@
+/* ===== АСТРО-ПРИИСК — визуальное оформление ===== */
+
+:root {
+  --bg: #0a0f1e;
+  --panel: #131b31;
+  --panel-2: #1a2440;
+  --line: #2a3a63;
+  --text: #dfe7ff;
+  --dim: #8fa3c8;
+  --accent: #4dd0e1;
+  --accent-2: #35b8cc;
+  --gold: #ffd166;
+  --ok: #7ce38b;
+  --warn: #ffb35c;
+  --danger: #ff6b6b;
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  color: var(--text);
+  font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background:
+    radial-gradient(1200px 700px at 15% -10%, #1c2a55 0%, transparent 60%),
+    radial-gradient(900px 600px at 90% 110%, #14264a 0%, transparent 55%),
+    var(--bg);
+}
+
+/* Звёздное небо */
+.stars {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(1px 1px at 20px 30px, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 140px 90px, rgba(255,255,255,.8) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 260px 160px, rgba(255,255,255,.9) 50%, transparent 51%),
+    radial-gradient(1px 1px at 380px 60px, rgba(255,255,255,.6) 50%, transparent 51%),
+    radial-gradient(1px 1px at 90px 210px, rgba(255,255,255,.7) 50%, transparent 51%),
+    radial-gradient(2px 2px at 330px 250px, rgba(255,255,255,.5) 50%, transparent 51%);
+  background-size: 420px 300px;
+  opacity: .5;
+}
+
+.hidden { display: none !important; }
+.dim { color: var(--dim); }
+.small { font-size: .82rem; }
+.ok { color: var(--ok); }
+.lack { color: var(--danger); }
+.num.up { color: var(--ok); }
+.num.down { color: var(--danger); }
+
+.screen { position: relative; z-index: 1; }
+
+/* ---------- Кнопки ---------- */
+
+.btn {
+  font: inherit;
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 16px;
+  cursor: pointer;
+  transition: transform .06s ease, background .15s ease, border-color .15s ease;
+}
+.btn:hover:not(:disabled) { background: #22305a; border-color: var(--accent); }
+.btn:active:not(:disabled) { transform: scale(.97); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+
+.btn-primary {
+  background: linear-gradient(180deg, var(--accent) 0%, var(--accent-2) 100%);
+  border-color: transparent;
+  color: #06222b;
+  font-weight: 600;
+}
+.btn-primary:hover:not(:disabled) { background: linear-gradient(180deg, #63dcEB 0%, var(--accent-2) 100%); }
+
+.btn-danger { background: #57202a; border-color: #8c3a49; color: #ffd9de; }
+.btn-ghost { background: transparent; }
+.btn-big { display: block; width: 100%; padding: 13px 18px; font-size: 1.05rem; margin: 8px 0; }
+.btn-sm { padding: 5px 10px; font-size: .85rem; border-radius: 8px; }
+.btn-stop { background: #3a2a16; border-color: #6b4f22; color: #ffe3b3; }
+.btn-mine { background: #163a33; border-color: #2c6b5c; color: #c9fff1; }
+
+.pulse { animation: pulse .3s ease; }
+@keyframes pulse { 0% { transform: scale(1); } 40% { transform: scale(1.12); } 100% { transform: scale(1); } }
+
+/* ---------- Главное меню ---------- */
+
+#menu-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.menu-box {
+  max-width: 560px;
+  width: 100%;
+  background: rgba(19, 27, 49, .92);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 36px 34px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .55);
+}
+.menu-title {
+  font-size: 2.4rem;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-align: center;
+  background: linear-gradient(90deg, var(--accent), var(--gold));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.menu-sub { text-align: center; color: var(--dim); letter-spacing: .28em; text-transform: uppercase; font-size: .75rem; margin: 6px 0 18px; }
+.menu-desc { color: var(--dim); line-height: 1.55; text-align: center; margin: 0 0 20px; }
+.menu-buttons { margin-top: 6px; }
+.menu-saveinfo { margin-top: 14px; text-align: center; color: var(--dim); font-size: .85rem; }
+
+/* ---------- Верхняя панель ---------- */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 12px 18px;
+  background: rgba(12, 17, 34, .92);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(6px);
+}
+.topbar-left { display: flex; align-items: center; gap: 10px; }
+.station-name { font-weight: 700; letter-spacing: .03em; }
+.rank-badge {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 3px 12px;
+  font-size: .8rem;
+  color: var(--gold);
+  white-space: nowrap;
+}
+.topbar-stats { display: flex; gap: 14px; align-items: center; margin-left: auto; }
+.stat { display: flex; align-items: center; gap: 6px; }
+.stat-icon { font-size: 1.1rem; }
+.stat-value { font-weight: 700; font-variant-numeric: tabular-nums; }
+.stat-value.small { font-size: .82rem; }
+.energy-wrap { display: flex; flex-direction: column; gap: 3px; }
+.energy-bar { width: 130px; height: 8px; border-radius: 6px; background: var(--panel-2); overflow: hidden; border: 1px solid var(--line); }
+.energy-fill { height: 100%; width: 0; background: linear-gradient(90deg, #ffd166, #4dd0e1); transition: width .3s; }
+.topbar-actions { display: flex; gap: 6px; }
+
+/* ---------- Вкладки ---------- */
+
+.tabs { display: flex; gap: 4px; padding: 10px 18px 0; flex-wrap: wrap; }
+.tab {
+  font: inherit;
+  color: var(--dim);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 9px 16px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+.tab-content { padding: 16px 18px 40px; display: flex; flex-direction: column; gap: 14px; max-width: 1100px; margin: 0 auto; }
+
+/* ---------- Карточки ---------- */
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+}
+.card-title { font-weight: 700; font-size: 1.05rem; margin-bottom: 10px; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+
+.kv { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px dashed rgba(74, 96, 150, .25); font-size: .95rem; }
+.kv:last-child { border-bottom: none; }
+.kv span { color: var(--dim); }
+.kv b { font-variant-numeric: tabular-nums; text-align: right; }
+
+.mine-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+/* ---------- Ресурсы / склад ---------- */
+
+.res-line { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 6px 0; align-items: center; }
+.res-name { font-size: .95rem; }
+.res-amount { font-variant-numeric: tabular-nums; text-align: right; }
+.res-bar { grid-column: 1 / -1; height: 5px; border-radius: 4px; background: var(--panel-2); overflow: hidden; }
+.res-fill { height: 100%; background: linear-gradient(90deg, var(--accent-2), var(--accent)); }
+.res-fill.warn { background: linear-gradient(90deg, var(--gold), var(--danger)); }
+
+/* ---------- Рынок ---------- */
+
+.market-table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.market-table th, .market-table td { padding: 8px 8px; border-bottom: 1px solid rgba(74, 96, 150, .25); text-align: left; }
+.market-table th { color: var(--dim); font-weight: 600; font-size: .82rem; text-transform: uppercase; letter-spacing: .04em; }
+.market-table .num { font-variant-numeric: tabular-nums; }
+.sell-btns { white-space: nowrap; }
+.sell-btns .btn { margin-right: 4px; }
+@media (max-width: 760px) {
+  .market-table th:nth-child(4), .market-table td:nth-child(4) { display: none; }
+}
+
+/* ---------- Журнал ---------- */
+
+.log { max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+.log-line { font-size: .88rem; color: var(--dim); }
+.log-time { color: var(--accent); font-variant-numeric: tabular-nums; margin-right: 6px; }
+
+/* ---------- Статусная строка ---------- */
+
+.statusbar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 18px;
+  font-size: .78rem;
+  color: var(--dim);
+  background: rgba(12, 17, 34, .85);
+  border-top: 1px solid var(--line);
+  backdrop-filter: blur(6px);
+  z-index: 10;
+}
+
+/* ---------- Модальные окна ---------- */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 8, 18, .7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: 20px;
+}
+.modal {
+  max-width: 480px;
+  width: 100%;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 22px 24px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .6);
+}
+.modal-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 12px; color: var(--gold); }
+.modal-body { color: var(--text); line-height: 1.5; }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
+.howto { padding-left: 20px; line-height: 1.6; }
+.howto li { margin-bottom: 8px; }
+
+/* ---------- Тост ---------- */
+
+.toast {
+  position: fixed;
+  bottom: 44px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--panel-2);
+  border: 1px solid var(--accent);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-size: .9rem;
+  z-index: 60;
+  max-width: 90vw;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .5);
+}
+
+.hidden-input { display: none; }
+
+/* ---------- Наука: технологии ---------- */
+
+.tech-item {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 8px 0;
+  background: var(--panel-2);
+}
+.tech-item.done {
+  border-color: #2c6b5c;
+  background: #142e29;
+}
+.tech-line { display: flex; justify-content: space-between; gap: 10px; font-size: .98rem; }
+.tech-cost { color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tech-desc { color: var(--dim); font-size: .85rem; margin: 4px 0 8px; }
+
+/* ---------- Рынок: события, график, контракты ---------- */
+
+.event-card {
+  border: 1px solid var(--gold);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  background: linear-gradient(90deg, rgba(255, 209, 102, .12), transparent);
+}
+.event-card.crash {
+  border-color: var(--danger);
+  background: linear-gradient(90deg, rgba(255, 107, 107, .12), transparent);
+}
+.event-card.boom { border-color: var(--gold); }
+.chart-picker { margin: 8px 0; }
+.chart-picker .btn { margin-right: 4px; }
+.market-chart {
+  width: 100%;
+  max-width: 640px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  display: block;
+}
+.stats-chart {
+  width: 100%;
+  max-width: 640px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  display: block;
+}
+.station-scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 960px;
+  margin: 0 auto 8px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0 0 12px 12px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, .35);
+}
+.exp-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--line);
+}
+.exp-row:last-child { border-bottom: none; }
+.exp-row span:first-child { flex: 1; }
+.log-items {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 14px;
+  margin-top: 8px;
+}
+.log-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.log-row input { accent-color: #4dd0e1; }
+.world-active { color: #ffd54f; }
+.ach-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px dashed var(--line);
+  font-size: 13px;
+}
+@keyframes fadein {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+.card { animation: fadein .25s ease; }
+
+@keyframes toastin {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}
+.toast { animation: toastin .3s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .toast { animation: none; }
+}

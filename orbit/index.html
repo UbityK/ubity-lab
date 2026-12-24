@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Орбитальная литейная · v1.0</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#eaf4fc;background:radial-gradient(ellipse at 42% 65%,#163048,#080f1c 68%);font:15px system-ui;min-height:100vh;display:grid;place-items:center}
+main{width:min(94vw,760px);padding:16px 0}main.game-view{width:min(94vw,620px)}[hidden]{display:none!important}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}small,label{display:block;color:#9eb2c8;font:bold 11px monospace;letter-spacing:1.6px;text-transform:uppercase}small{color:#65eed2}h1{font-size:clamp(17px,4vw,25px);letter-spacing:-.7px;margin:3px 0}
+section{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:clamp(9px,3vw,22px)}
+#well{position:relative;align-self:start;border-radius:15px;overflow:hidden;border:1px solid #476278;box-shadow:0 12px 40px #0005}canvas{width:100%;display:block}
+#veil{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:12px;background:linear-gradient(#06101e44,#06101eda 40%,#06101eda 60%,#06101e11)}#veil[hidden]{display:none}
+h2{font-size:clamp(17px,4vw,25px);margin:0 0 8px}p{color:#bbcadc;line-height:1.5;margin:6px 0 12px;font-size:clamp(12px,2.4vw,14px)}
+button{border:1px solid #334b61;border-radius:10px;background:#16273a;color:inherit;padding:10px;font:600 14px system-ui;cursor:pointer;touch-action:manipulation;user-select:none}button:focus-visible,select:focus-visible{outline:2px solid #75efd1;outline-offset:3px}button:hover{border-color:#65eed2}button:disabled{opacity:.55;cursor:default}button:active{transform:translateY(2px)}#go{background:#75efd1;color:#061a21;border:0}
+#veil{align-content:center;grid-template-columns:minmax(0,1fr);justify-items:stretch}
+#difficultyPanel{margin:0 0 10px;display:grid;gap:6px;max-width:100%;text-align:left}
+#difficultyPanel[hidden]{display:none}
+#difficultyPanel label{letter-spacing:.6px}
+#difficulty{width:100%;border:1px solid #476278;border-radius:8px;padding:8px;background:#16273a;color:inherit;font:600 14px system-ui}
+#difficultyHint{margin:0;color:#b9cddd;font:12px/1.35 system-ui}
+#activeDifficulty{color:#65eed2;letter-spacing:.3px;margin-top:8px}
+@media(max-width:420px){#veil{padding:8px}#difficulty{padding:6px;font-size:12px}#difficultyHint{font-size:11px}#difficultyPanel{gap:4px;margin-bottom:8px}}
+aside{display:flex;flex-direction:column;gap:12px}article{padding:clamp(8px,2.5vw,17px);border:1px solid #2c4157;border-radius:14px;background:#101d2ee6}strong{font:700 clamp(19px,4vw,32px) monospace;display:block;margin:4px 0 10px}#power{color:#ffcd70}progress{width:100%;accent-color:#ffc568;height:8px;display:block}#preview{max-width:145px;margin:auto}footer{display:flex;gap:6px;margin-top:12px}footer button{flex:1;font-size:20px}footer button:last-child{flex:1.6;color:#75efd1}#keys{font:13px/1.8 monospace;color:#a6bad1}#pause{font-size:12px}
+@media(min-width:650px){main.game-view{width:min(620px,max(390px,calc((100vh - 135px)*.87)))}}
+@media(max-width:540px),(max-height:680px){#keys{display:none}aside{gap:7px}article p{margin-bottom:0}label{font-size:10px;letter-spacing:.6px}strong{margin-bottom:4px}}
+
+/* The menu is a console in the same visual language as the game. */
+.screen{width:100%}.menu-head{padding:10px 0 18px;border-bottom:1px solid #2c4157;margin-bottom:16px}
+.menu-head h1{font-size:clamp(24px,6vw,42px);letter-spacing:-1.5px}
+.menu-head p{margin:4px 0 0}.eyebrow{letter-spacing:2px;color:#75efd1}
+.menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.menu-card{display:flex;flex-direction:column;align-items:flex-start;min-height:180px;padding:20px;text-align:left;background:linear-gradient(145deg,#1c344b,#101d2e);border-color:#48647b}
+.menu-card b{font-size:clamp(19px,4vw,25px);margin:14px 0 6px}
+.menu-card span{line-height:1.45;color:#bbcadc;font-weight:400;font-size:13px}
+.menu-card .cta{margin-top:auto;padding-top:16px;color:#75efd1;font:bold 12px monospace}
+.menu-card .icon{color:#ffcd70;font:24px/1 monospace}
+.menu-select{display:flex;gap:12px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.menu-select label{min-width:100px}.menu-select select{flex:1;min-width:130px}
+select{max-width:100%;border:1px solid #476278;border-radius:8px;padding:10px;background:#16273a;color:inherit;font:600 14px system-ui}
+#menuHint{color:#bbcadc;font-size:12px;flex-basis:100%}
+.menu-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.menu-note{display:flex;justify-content:space-between;gap:14px;color:#9eb2c8;font:12px/1.5 monospace;margin:14px 0}
+#guideGrid,#statsGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.shape-card canvas{max-width:120px;margin:4px auto}.shape-card h3,.stat-card h3{margin:5px 0;font-size:15px}
+.shape-card p{margin:3px 0}.shape-card small{letter-spacing:.5px}
+.stat-card .rec{color:#ffcd70;font:700 23px monospace;margin:5px 0}
+.stat-card dl{display:grid;grid-template-columns:1fr auto;gap:5px 8px;font-size:12px;margin:10px 0 0}
+.stat-card dt{color:#9eb2c8}.stat-card dd{margin:0;text-align:right;font-family:monospace}
+#statsSummary{margin:0 0 12px}#recentGames{display:grid;gap:7px}.recent-row{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;font-size:13px}.recent-row b{color:#ffcd70}.recent-row p{margin:0;font-size:12px}.stat-card{overflow-wrap:anywhere}.setting{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px}
+.setting h3{margin:0 0 4px;font-size:16px}.setting p{margin:0}.setting input{accent-color:#75efd1;width:24px;height:24px;flex-shrink:0}
+#storageNotice{color:#ffcd70}.backBtn{white-space:nowrap}.game-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.game-actions button{font-size:12px;padding:8px}.game-header h1{font-size:clamp(16px,3vw,24px)}
+.mini-controls{display:grid;gap:5px}.mini-controls button{font-size:12px;padding:7px}.subheading{margin-top:18px}
+@media(max-width:540px){.menu-grid{grid-template-columns:1fr}.menu-card{min-height:144px;padding:15px}.menu-links{grid-template-columns:1fr 1fr}.menu-links button:last-child{grid-column:span 2}#guideGrid,#statsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.menu-note{flex-wrap:wrap}.game-header h1{font-size:16px}.game-actions button{padding:6px}footer button{padding:8px 0;min-width:0}}
+@media(max-width:360px){#statsGrid{grid-template-columns:1fr}.game-header{gap:4px}.game-actions{max-width:95px}.game-actions button{padding:5px 6px}}
+
+:root{color-scheme:dark;--teal:#75efd1;--gold:#ffcd70;--steel:#48647b}
+body{background:radial-gradient(ellipse at 42% 65%,#163048,#080f1c 68%);background-attachment:fixed}
+.career-hero{position:relative;overflow:hidden;isolation:isolate;width:100%;display:flex;flex-direction:column;text-align:left;align-items:flex-start;gap:8px;min-height:168px;background:linear-gradient(115deg,#203f50 0%,#13263a 55%,#0b1726);padding:20px;margin-bottom:12px;border-color:#548a92}
+.career-hero strong{font:700 clamp(24px,5vw,36px) system-ui;margin:0;color:#eaf4fc}.career-hero span:not(.hero-orbit){z-index:1}.career-hero span:not(.hero-meta):not(.hero-orbit){max-width:560px;font-size:13px;font-weight:400;color:#bbcadc}.career-hero .hero-meta{color:var(--gold);font:700 11px monospace;letter-spacing:1.6px}.career-hero .cta{color:var(--teal)!important;font:700 12px monospace!important;margin-top:auto}.hero-orbit{position:absolute;z-index:-1;background:radial-gradient(circle,#ffaa63 0,#e68b44 2%,transparent 3%,transparent 21%,#75efd1 22%,transparent 23%,transparent 35%,#62a7be 36%,transparent 37%);width:340px;height:340px;right:-95px;top:-75px;transform:rotate(-25deg) scaleY(.55);opacity:.45}
+.station-panel{padding:10px;overflow:hidden}.station-art{border-radius:11px;overflow:hidden;background:#080f1c}.station-art svg{width:100%;height:auto;display:block}.station-info{display:grid;grid-template-columns:1fr minmax(110px,30%);gap:10px;padding:12px 8px 0}.station-info b{font:700 clamp(22px,5vw,30px) monospace;color:var(--gold);display:block;margin-top:8px}.station-info p{margin:4px 0}.station-progress strong{color:var(--teal);font-size:clamp(20px,4vw,27px);margin:7px 0}.station-part,.equipment-art{opacity:0;transition:opacity .5s}
+#stationArt[data-stage="1"] .part-1,#stationArt[data-stage="2"] :is(.part-1,.part-2),#stationArt[data-stage="3"] :is(.part-1,.part-2,.part-3),#stationArt[data-stage="4"] :is(.part-1,.part-2,.part-3,.part-4),#stationArt[data-stage="5"] .station-part{opacity:1}
+#stationArt:not([data-reserve="0"]) .art-reserve,#stationArt:not([data-cool="0"]) .art-cool,#stationArt:not([data-vent="0"]) .art-vent{opacity:1}
+.furnace{animation:furnace 3s ease-in-out infinite}@keyframes furnace{50%{opacity:.64}}
+@media(prefers-reduced-motion:reduce){.furnace{animation:none}.station-part,.equipment-art{transition:none}}
+.current-order{margin-top:12px;border-color:#527f87}.current-order h2{margin-top:9px}.order-actions{display:flex;flex-wrap:wrap;gap:8px}.primary{background:var(--teal);color:#061a21;border:0}.danger-btn{border-color:#9c593f;color:#ffbc9b}#careerNotice,#transferNotice{font-size:12px;color:#ffcd70;margin:8px 0 0}
+#equipmentList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.equipment-card{display:flex;flex-direction:column}.equipment-card h3{margin:8px 0 2px;font-size:16px}.equipment-card p{flex:1}.equipment-card button{font-size:12px;text-align:left}
+#contractList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sector-card p{margin:5px 0 10px}.contract-row{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:6px;align-items:center;font-size:12px;padding:9px 5px;border-top:1px solid #2c4157}.contract-index{color:#9eb2c8;font:700 12px monospace}.contract-state{font-size:10px;text-transform:uppercase;color:#9eb2c8}.contract-details{grid-column:2/-1;font:11px system-ui;letter-spacing:0;text-transform:none;color:#bbcadc}.contract-row.current{background:#75efd112;color:var(--teal)}.contract-row.done .contract-index,.contract-row.done .contract-state{color:var(--teal)}.contract-row.locked{opacity:.68}
+.achievements{margin-top:12px}.achievements p{color:var(--gold);margin:6px 0 0}.career-bottom{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px}.game-header h1{overflow-wrap:anywhere}#points,#power,#record{overflow-wrap:anywhere}#careerHud p{font-size:11px;margin:6px 0;overflow-wrap:anywhere}#careerHud{border-color:#496b75}#careerGoals{color:#eaf4fc}#dangerNotice{color:#ffb36b}.danger{border-color:#ef985f!important;box-shadow:0 0 18px #f38e493e!important}
+#equipmentControls{margin-top:9px;padding:9px;border:1px solid #2c4157;border-radius:12px;background:#101d2e}#equipmentControls p{margin:0 0 6px;font-size:12px}#equipmentControls button{font-size:12px;flex:1}#gameScreen:has(#careerHud:not([hidden])) #keys{display:none}#gameScreen:has(#careerHud:not([hidden])) aside{gap:7px}#gameScreen:has(#careerHud:not([hidden])) aside article{padding:clamp(7px,1.7vw,12px)}
+@media(max-width:540px){#contractList,#equipmentList{grid-template-columns:1fr}.station-info{padding:8px 3px 0}.career-hero{padding:14px}.contract-row{font-size:13px}.career-hero .hero-orbit{opacity:.2}}
+</style>
+<main id="app">
+<div id="menuScreen" class="screen">
+ <header class="menu-head"><div><small class="eyebrow">◈ &nbsp; ORBIT / 10 · ПУЛЬТ ЛИТЕЙНОЙ</small><h1>Орбитальная литейная</h1><p>Собирай сплошные ряды. Выплавляй золотые ядра.</p></div></header>
+ <article class="menu-select"><label for="menuDifficulty">Сложность</label><select id="menuDifficulty" aria-describedby="menuHint"><option value="easy">Лёгкая</option><option value="normal">Нормальная · v0.1</option><option value="hard">Сложная</option></select><span id="menuHint"></span></article>
+ <button id="openCareer" class="career-hero"><span class="hero-meta">✦ &nbsp; КАМПАНИЯ / 20 КОНТРАКТОВ</span><strong>Карьера литейной</strong><span>От одинокой печи на орбите до промышленной верфи. Добывай ядра, выполняй заказы, развивай станцию.</span><span id="menuCareerProgress" class="cta">Перейти на станцию →</span><span class="hero-orbit" aria-hidden="true"></span></button>
+ <div class="menu-grid">
+  <button id="launchShift" class="menu-card"><span class="icon">✦</span><b>Смена</b><span>Достигни заданного числа ядер. Классический режим.</span><span class="cta" id="shiftCta">Начать смену →</span></button>
+  <button id="launchEndless" class="menu-card"><span class="icon">∞</span><b>Бесконечная</b><span>Без лимита по ядрам. Играй до заполнения отсека.</span><span class="cta">Начать →</span></button>
+ </div>
+ <div class="menu-links"><button id="openGuide">◫ &nbsp; Фигуры</button><button id="openStats">▥ &nbsp; Статистика</button><button id="openSettings">⚙ &nbsp; Настройки</button></div>
+ <div class="menu-note"><span>9 × 15 · 9 типов фигур</span><span>OFFLINE / v1.0</span></div>
+</div>
+<div id="careerScreen" class="screen" hidden>
+ <header class="menu-head"><div><small>◈ ORBIT / КАРЬЕРА</small><h1>Промышленная орбита</h1><p>Командный центр станции</p></div><button id="backCareer" class="backBtn">← Меню</button></header>
+ <article class="station-panel">
+  <div class="station-art">
+   <svg id="stationArt" viewBox="0 0 760 310" role="img" aria-label="Орбитальная станция, модули открываются при развитии" data-stage="0" data-reserve="0" data-cool="0" data-vent="0">
+    <defs>
+     <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#426279"/><stop offset=".45" stop-color="#1b3146"/><stop offset="1" stop-color="#0b1726"/></linearGradient>
+     <linearGradient id="solar" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#237d9a"/><stop offset="1" stop-color="#143a57"/></linearGradient>
+     <radialGradient id="planet"><stop stop-color="#435b7b"/><stop offset=".65" stop-color="#23364f"/><stop offset="1" stop-color="#142437"/></radialGradient>
+     <radialGradient id="furnaceGlow"><stop stop-color="#fff5bb"/><stop offset=".35" stop-color="#ffce71"/><stop offset=".75" stop-color="#f16f46"/><stop offset="1" stop-color="#b84930" stop-opacity=".2"/></radialGradient>
+     <pattern id="stars" width="79" height="73" patternUnits="userSpaceOnUse"><circle cx="11" cy="12" r="1" fill="#b8d2ea" opacity=".8"/><circle cx="58" cy="43" r=".7" fill="#80b7d5"/><circle cx="34" cy="62" r=".55" fill="#fff"/></pattern>
+     <pattern id="solarGrid" width="16" height="14" patternUnits="userSpaceOnUse"><rect width="15" height="13" rx="1" fill="url(#solar)" stroke="#4f90ad" stroke-width=".5"/></pattern>
+     <pattern id="hazard" width="12" height="12" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><rect width="6" height="12" fill="#cf9848"/><rect x="6" width="6" height="12" fill="#182b3c"/></pattern>
+    </defs>
+    <rect width="760" height="310" rx="18" fill="#080f1c"/><rect width="760" height="310" fill="url(#stars)" opacity=".55"/>
+    <circle cx="690" cy="270" r="142" fill="url(#planet)" stroke="#54718c" stroke-width="2"/><ellipse cx="695" cy="270" rx="181" ry="34" fill="none" stroke="#7193ac" stroke-width="4" opacity=".25" transform="rotate(-20 695 270)"/>
+    <ellipse cx="380" cy="160" rx="310" ry="110" fill="none" stroke="#37596e" stroke-dasharray="4 8" opacity=".6" transform="rotate(-12 380 160)"/>
+    <g stroke="#6b8495" stroke-width="2" fill="url(#metal)">
+     <path d="M288 151H472V169H288Z"/><rect x="336" y="106" width="88" height="108" rx="15"/><rect x="354" y="78" width="52" height="28" rx="4"/><rect x="354" y="214" width="52" height="20" rx="4"/><path d="M360 78V56H400V78" fill="none"/>
+     <rect x="300" y="139" width="36" height="43" rx="5"/><rect x="424" y="139" width="36" height="43" rx="5"/>
+     <path d="M380 56V39M369 39H391M380 234V252" fill="none"/>
+     <rect x="360" y="123" width="40" height="74" rx="15" fill="#0b1828"/><ellipse class="furnace" cx="380" cy="160" rx="15" ry="29" fill="url(#furnaceGlow)" stroke="#ffd170"/>
+     <rect x="344" y="114" width="72" height="8" fill="url(#hazard)" stroke="none"/><rect x="344" y="200" width="72" height="7" fill="url(#hazard)" stroke="none"/>
+     <g class="station-part part-1"><rect x="195" y="144" width="95" height="30" rx="5"/><rect x="165" y="124" width="64" height="70" rx="8"/><rect x="180" y="135" width="32" height="12" fill="#75efd1"/><path d="M165 159H143V181H160" fill="none"/></g>
+     <g class="station-part part-2"><rect x="470" y="145" width="94" height="29" rx="5"/><rect x="544" y="117" width="58" height="86" rx="9"/><rect x="552" y="128" width="42" height="12" fill="#65eed2"/><circle cx="573" cy="170" r="21" fill="#18374a"/></g>
+     <g class="station-part part-3"><path d="M380 58H262V92M380 58H498V92" fill="none" stroke-width="6"/><rect x="214" y="79" width="96" height="34" rx="3" fill="url(#solarGrid)"/><rect x="450" y="79" width="96" height="34" rx="3" fill="url(#solarGrid)"/><rect x="236" y="208" width="64" height="28" rx="4"/><rect x="460" y="208" width="64" height="28" rx="4"/></g>
+     <g class="station-part part-4"><ellipse cx="380" cy="160" rx="242" ry="90" fill="none" stroke="#547b94" stroke-width="9"/><path d="M140 160H117M620 160H643M380 70V56M380 250V266" fill="none" stroke-width="6"/><rect x="111" y="145" width="27" height="30" rx="5"/><rect x="620" y="145" width="32" height="30" rx="5"/></g>
+     <g class="station-part part-5"><ellipse cx="380" cy="160" rx="270" ry="114" fill="none" stroke="#9be3da" stroke-width="3"/><path d="M100 188l-40 20 24 6 36-9 10-13zM605 89l49-22-9 14-26 24z" fill="#b9cddd"/><circle cx="380" cy="46" r="6" fill="#ffd170"/><circle cx="380" cy="274" r="6" fill="#ffd170"/></g>
+     <g class="equipment-art art-reserve"><path d="M323 122L309 105H283V118H309L323 132Z" fill="#75efd1"/></g>
+     <g class="equipment-art art-cool"><rect x="400" y="90" width="12" height="44" rx="3" fill="#65c8ff"/><rect x="420" y="90" width="12" height="44" rx="3" fill="#65c8ff"/></g>
+     <g class="equipment-art art-vent"><path d="M408 205L439 232H465V244H435L408 220Z" fill="#ffc568"/></g>
+    </g>
+    <g fill="#9eb2c8" font-family="monospace" font-size="12"><text x="20" y="24">ORBITAL FOUNDRY / STATION</text><text x="20" y="292">● &#160; TELEMETRY ONLINE</text><text x="590" y="24">SECTOR MAP</text></g>
+   </svg>
+  </div>
+  <div class="station-info"><div><small id="careerStage"></small><b id="careerCredits">0 кр.</b><p id="careerStatus"></p></div><div class="station-progress"><label>Контракты</label><strong id="careerProgress">0 / 20</strong><progress id="careerBar" max="20" value="0"></progress></div></div>
+ </article>
+ <article class="current-order"><small>ПРОИЗВОДСТВЕННЫЙ ЗАКАЗ</small><h2 id="careerCurrent"></h2><p id="careerBrief"></p><div class="order-actions"><button id="careerStart" class="primary">Начать контракт</button><button id="careerResume" class="primary" hidden>Продолжить партию</button><button id="careerAbandon" hidden>Прервать</button><button id="careerFree" class="primary" hidden>Свободное производство</button></div><p id="careerNotice"></p></article>
+ <h2 class="subheading">Расширение станции</h2><div id="equipmentList"></div>
+ <h2 class="subheading">Маршрут карьеры</h2><div id="contractList"></div>
+ <article class="achievements"><label>Достижения</label><p id="achievementList"></p></article>
+ <div class="career-bottom"><button id="careerExport">Экспорт сохранения</button><button id="careerReload" hidden>Загрузить новое сохранение</button><button id="careerReset" class="danger-btn">Сброс карьеры</button></div>
+</div>
+<div id="guideScreen" class="screen" hidden>
+ <header class="menu-head"><div><small>◈ ORBIT / СБОРНИК</small><h1>Фигуры</h1><p>Девять форм из общего мешка. Каждая получает одно случайно расположенное золотое ядро. Цвет обозначает тип, звезда — ядро.</p></div><button class="backBtn" id="backGuide">← Меню</button></header>
+ <div id="guideGrid"></div><p>Поворот на 90°. Призрак показывает место мгновенного сброса. Ядра засчитываются только при уничтожении ряда.</p>
+</div>
+<div id="statsScreen" class="screen" hidden>
+ <header class="menu-head"><div><small>◈ ORBIT / ЖУРНАЛ</small><h1>Статистика</h1><p>Итоги по каждому режиму и сложности.</p></div><button class="backBtn" id="backStats">← Меню</button></header>
+ <article id="statsSummary"></article><div id="statsGrid"></div><h2 class="subheading">Последние партии</h2><div id="recentGames"></div><p>Старые версии содержали только рекорды. Число сыгранных партий считается с v0.3.</p>
+</div>
+<div id="settingsScreen" class="screen" hidden>
+ <header class="menu-head"><div><small>◈ ORBIT / ПУЛЬТ</small><h1>Настройки</h1></div><button class="backBtn" id="backSettings">← Меню</button></header>
+ <article class="setting"><div><h3>Звук</h3><p>Сигналы игры и действий.</p></div><input id="soundSetting" type="checkbox" aria-label="Звук"></article>
+ <article class="setting"><div><h3>Призрак фигуры</h3><p>Пунктирная подсказка места падения. Не влияет на правила.</p></div><input id="ghostSetting" type="checkbox" aria-label="Призрак фигуры"></article>
+ <article class="setting"><div><h3>Фоновая музыка</h3><p>Тихие синтезированные орбитальные сигналы во время партии. Мастер-звук отключает и музыку.</p></div><input id="musicSetting" type="checkbox" aria-label="Фоновая музыка"></article>
+ <article><label>Перенос сохранений</label><p>Все данные игры в одном JSON. Импорт заменяет карьеру, журнал и настройки; рекорды не уменьшаются.</p><div class="order-actions"><button id="exportSave">Экспорт JSON</button><button id="importSave">Импорт JSON</button><input id="saveInput" type="file" accept=".json,application/json" hidden></div><p id="transferNotice"></p></article><p id="storageNotice"></p><p>Настройки, рекорды и статистика хранятся в этом браузере. Карьера сохраняет игровую партию; классические партии после закрытия не восстанавливаются.</p>
+</div>
+<div id="gameScreen" class="screen" hidden><header class="game-header"><div><small id="gameLabel">◈ ORBIT / СМЕНА</small><h1 id="gameTitle">Орбитальная литейная</h1></div><div class="game-actions"><button id="pause">Ⅱ Пауза</button><button id="exitGame">← Меню</button></div></header>
+<section><div id="well"><canvas id="board" width="540" height="900" aria-label="Поле 9 на 15"></canvas><div id="veil"><h2 id="title">Первая смена</h2><p id="desc">Собирай сплошные ряды.</p><div id="difficultyPanel"><label for="difficulty">Сложность</label><select id="difficulty" aria-describedby="difficultyHint"><option value="easy" selected>Лёгкая</option><option value="normal">Нормальная · v0.1</option><option value="hard">Сложная</option></select><p id="difficultyHint"></p></div><button id="go">Начать смену</button></div></div>
+<aside><article><label>Счёт</label><strong id="points">0</strong><label id="recordLabel">Рекорд режима</label><b id="record">0</b><small id="activeDifficulty">Лёгкая</small></article>
+<article><label>Следующий</label><canvas id="preview" width="300" height="180"></canvas></article>
+<article><label>Ядра ✦</label><strong id="power">0 / 8</strong><progress id="prog" max="8" value="0"></progress><p id="stats"></p></article>
+<article id="careerHud" hidden><label>Контракт</label><p id="careerGoals"></p><progress id="careerGauge" max="100" value="0"></progress><p id="careerTurns"></p><p id="dangerNotice"></p></article>
+<div id="keys">← → &nbsp;Движение<br>↑ &nbsp; Поворот<br>↓ &nbsp; Ускорить<br>Пробел · Сбросить<br>Esc · Пауза</div><div class="mini-controls"><button id="audioBtn">Звук вкл.</button><button id="ghostBtn">Призрак вкл.</button></div></aside></section>
+<footer><button data-a="l" aria-label="Влево">←</button><button data-a="r" aria-label="Вправо">→</button><button data-a="t" aria-label="Повернуть">↻</button><button data-a="d" aria-label="Вниз">↓</button><button data-a="f" aria-label="Сбросить">⤓</button></footer><div id="equipmentControls" hidden><p id="reserveState"></p><div class="order-actions"><button id="reserveAbility"></button><button id="coolAbility"></button><button id="ventAbility"></button></div></div></div></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),ctx=$('board').getContext('2d'),nc=$('preview').getContext('2d');
+const kinds=['111','11/1','111/ 1 / 1',' 1 /111/ 1','1 1/111','11 / 11/  1','1  /1  /111','11','111/11'];
+const colors=['#48dfbf','#7faaff','#f99476','#bc96ff','#5fcffc','#f1b85c','#f788b7','#8bdd83','#66b1c9'];
+const row=()=>Array(9).fill(0);
+// Normal preserves every v0.1 balance parameter, including the legacy record key.
+const difficulties=Object.freeze({
+ easy:Object.freeze({name:'Лёгкая',goal:8,initial:1250,step:115,cap:7,record:'orbit-foundry-best-easy'}),
+ normal:Object.freeze({name:'Нормальная',goal:12,initial:850,step:90,cap:7,record:'orbit-foundry-best'}),
+ hard:Object.freeze({name:'Сложная',goal:16,initial:650,step:65,cap:7,record:'orbit-foundry-best-hard'})
+});
+const gameTypes=Object.freeze({shift:'Смена',endless:'Бесконечная'});
+const SETTINGS_KEY='orbit-foundry-settings-v1',STATS_KEY='orbit-foundry-stats-v1';
+let storageFailed=false;
+function readStorage(key){try{return localStorage.getItem(key)}catch{storageFailed=true;return null}}
+function writeStorage(key,value){try{localStorage.setItem(key,value)}catch{storageFailed=true}}
+function readJSON(key){try{return JSON.parse(readStorage(key))}catch{return null}}
+const validDifficulty=id=>typeof id==='string'&&Object.hasOwn(difficulties,id)?id:'easy';
+const storedSettings=readJSON(SETTINGS_KEY);
+let settings={sound:typeof storedSettings?.sound==='boolean'?storedSettings.sound:true,ghost:typeof storedSettings?.ghost==='boolean'?storedSettings.ghost:true,difficulty:validDifficulty(storedSettings?.difficulty),music:typeof storedSettings?.music==='boolean'?storedSettings.music:false};
+let grid,p,next,score,lines,cores,bag,mode='ready',last=0,best=0,sound=settings.sound,audio;
+let difficultyId=settings.difficulty,difficulty=difficulties[difficultyId],gameType='shift',screen='menu',recorded=false;
+const sessionBests={};
+function recordKey(type,id){return type==='shift'?difficulties[id].record:'orbit-foundry-best-endless-'+id}
+function safeInt(n){return Number.isSafeInteger(n)&&n>=0?n:0}
+function readBest(type,id){
+ const key=recordKey(type,id),saved=Number(readStorage(key));return Math.max(sessionBests[key]||0,safeInt(saved))
+}
+const fields=['started','won','lost','abandoned','score','lines','cores'];
+const storedStats=readJSON(STATS_KEY);
+const history={};
+for(const type of Object.keys(gameTypes))for(const id of Object.keys(difficulties)){
+ const key=type+':'+id,entry=storedStats?.[key];const row={};
+ for(const field of fields)row[field]=safeInt(entry?.[field]);
+ row.started=Math.max(row.started,row.won+row.lost+row.abandoned);
+ history[key]=row
+}
+const recentGames=(Array.isArray(storedStats?.recent)?storedStats.recent:[]).filter(r=>r&&typeof r.type==='string'&&Object.hasOwn(gameTypes,r.type)&&typeof r.difficulty==='string'&&Object.hasOwn(difficulties,r.difficulty)&&['won','lost','abandoned'].includes(r.result)&&typeof r.at==='string'&&Number.isFinite(Date.parse(r.at))).slice(0,20).map(r=>({type:r.type,difficulty:r.difficulty,result:r.result,at:r.at,score:safeInt(r.score),lines:safeInt(r.lines),cores:safeInt(r.cores)}));
+function statsRow(){return history[gameType+':'+difficultyId]}
+function saveStats(){writeStorage(STATS_KEY,JSON.stringify({...history,recent:recentGames}))}
+function beginStats(){recorded=false;statsRow().started++;saveStats()}
+function finishStats(result){
+ if(recorded)return;recorded=true;const row=statsRow();row[result]++;row.score+=score;row.lines+=lines;row.cores+=cores;
+ recentGames.unshift({type:gameType,difficulty:difficultyId,result,score,lines,cores,at:new Date().toISOString()});if(recentGames.length>20)recentGames.length=20;saveStats()
+}
+function saveSettings(){writeStorage(SETTINGS_KEY,JSON.stringify(settings))}
+function setSound(value){sound=settings.sound=value;saveSettings();syncSettings();if(value)tone(500)}
+function setGhost(value){settings.ghost=value;saveSettings();syncSettings();if(screen==='game')draw()}
+function syncSettings(){
+ $('soundSetting').checked=sound;$('ghostSetting').checked=settings.ghost;$('musicSetting').checked=settings.music;
+ $('audioBtn').textContent=sound?'Звук вкл.':'Звук выкл.';$('audioBtn').setAttribute('aria-pressed',String(sound));
+ $('ghostBtn').textContent=settings.ghost?'Призрак вкл.':'Призрак выкл.';$('ghostBtn').setAttribute('aria-pressed',String(settings.ghost));
+ $('storageNotice').textContent=storageFailed?'Хранилище недоступно: изменения могут исчезнуть после закрытия игры.':'Сохранение локальное, без сети.';
+}
+function setPreferredDifficulty(id){settings.difficulty=validDifficulty(id);$('menuDifficulty').value=settings.difficulty;saveSettings();updateMenuHint()}
+function showScreen(name){
+ screen=name;for(const id of ['menu','guide','stats','settings','game','career'])$(id+'Screen').hidden=id!==name;
+ $('app').classList.toggle('game-view',name==='game');
+ if(name==='menu'){ $('menuDifficulty').value=settings.difficulty;updateMenuHint();$('menuCareerProgress').textContent=career.completed.length+' / 20 контрактов · '+(career.active?'Продолжить →':'На станцию →') }
+ if(name==='career')renderCareer();
+ if(name==='stats')renderStats();
+ if(name==='settings')syncSettings();
+}
+function updateMenuHint(){
+ const d=difficulties[validDifficulty($('menuDifficulty').value)];
+ $('menuHint').textContent=d.goal+' ядер в смене · '+(d.initial/1000).toLocaleString('ru-RU')+' с на начальный шаг';
+ $('shiftCta').textContent='Начать смену · '+d.goal+' ядер →'
+}
+function selectedDifficulty(){return validDifficulty($('difficulty').value)}
+function updateDifficultyHint(){
+ const d=difficulties[selectedDifficulty()];
+ $('difficultyHint').textContent=(gameType==='shift'?d.goal+' ядер':'Без лимита по ядрам')+' · старт '+(d.initial/1000).toLocaleString('ru-RU')+' с/шаг';
+}
+function applyDifficulty(){
+ difficultyId=selectedDifficulty();difficulty=difficulties[difficultyId];best=readBest(gameType,difficultyId);
+}
+function speedLevel(){return Math.min(difficulty.cap,Math.floor(lines/4))}
+function fallInterval(){const base=difficulty.initial-difficulty.step*speedLevel();return gameType==='career'&&careerRound?.slow>0?Math.round(base*1.6):base}
+function tone(f){if(!sound)return;try{audio??=new AudioContext();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;o.connect(g);g.connect(audio.destination);g.gain.setValueAtTime(.055,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.14);o.start();o.stop(audio.currentTime+.15)}catch{}}
+function shapeCells(i){let a=[];kinds[i].split('/').forEach((s,y)=>[...s].forEach((v,x)=>{if(v==='1')a.push([x,y,i+1])}));return a}
+function make(){
+ if(!bag.length)bag=kinds.map((_,i)=>i);
+ let i=bag.splice(Math.floor(Math.random()*bag.length),1)[0],a=shapeCells(i);
+ a[Math.floor(Math.random()*a.length)][2]*=-1;
+ return {a,x:Math.floor((9-width(a))/2),y:0}
+}
+function width(a){return Math.max(...a.map(v=>v[0]))+1}
+function fits(q){return q.a.every(([x,y])=>grid[q.y+y]?.[q.x+x]===0)}
+function move(dx,dy){let q={...p,x:p.x+dx,y:p.y+dy};if(!fits(q))return false;p=q;return true}
+function rotate(){let h=Math.max(...p.a.map(v=>v[1])),a=p.a.map(([x,y,v])=>[h-y,x,v]);for(let dx of [0,-1,1,-2,2]){let q={...p,a,x:p.x+dx};if(fits(q)){p=q;return}}}
+function reset(){
+ grid=Array.from({length:15},row);score=lines=cores=0;bag=[];
+ for(let y=12;y<15;y++)for(let x=0;x<9;x++)if(x!==4)grid[y][x]=(y===14&&x===2?-1:1)*(1+(x+y)%5);
+ p={a:[[0,0,1],[0,1,-1],[0,2,1]],x:4,y:0};next=make();last=performance.now();draw()
+}
+function overlay(state,t,d,button){
+ mode=state;$('title').textContent=t;$('desc').textContent=d;$('go').textContent=button;
+ $('difficultyPanel').hidden=state==='paused'||gameType==='career';$('difficulty').disabled=state==='paused'||gameType==='career';
+ $('veil').hidden=false;$('pause').disabled=state!=='paused';if(state!=='paused')updateDifficultyHint()
+}
+function lock(){
+ for(let [x,y,v] of p.a)grid[y+p.y][x+p.x]=v;
+ let full=grid.filter(r=>r.every(Boolean)),n=full.length,k=full.flat().filter(v=>v<0).length;
+ grid=Array.from({length:n},row).concat(grid.filter(r=>!r.every(Boolean)));
+ lines+=n;cores+=k;score+=n*n*100+k*160+10;tone(n?720:135);
+ if(gameType!=='career'&&score>best){best=Math.max(score,readBest(gameType,difficultyId));const key=recordKey(gameType,difficultyId);sessionBests[key]=best;writeStorage(key,String(best))}
+ p=next;next=make();last=performance.now();
+ if(gameType==='career'){careerAfterLock(n);return}
+ if(gameType==='shift'&&cores>=difficulty.goal){finishStats('won');overlay('won','Смена закрыта!',score+' очков · '+cores+' ядер','Ещё смена')}
+ else if(!fits(p)){finishStats('lost');overlay('lost','Отсек заполнен',score+' очков · '+cores+' ядер','Заново')}
+}
+function action(a){if(mode!=='play')return;
+ if(a==='l'||a==='r')move(a==='l'?-1:1,0);
+ if(a==='t')rotate();
+ if(a==='d'&&!move(0,1))lock();
+ if(a==='f'){while(move(0,1)){}lock()}draw()
+}
+function tile(c,x,y,v,ghost=false){
+ c.save();c.translate(x,y);let color=colors[Math.abs(v)-1];c.beginPath();c.roundRect(3,3,54,54,9);
+ if(ghost){c.strokeStyle='#92ffe5';c.lineWidth=3;c.setLineDash([6,5]);c.stroke()}
+ else{c.fillStyle=color;c.fill();c.fillStyle='#06192f42';c.fillRect(10,48,40,4);c.fillStyle='#ffffff73';c.fillRect(10,8,40,3);
+ if(v<0){c.beginPath();c.arc(30,30,19,0,Math.PI*2);c.fillStyle='#1f2c3c';c.fill();c.fillStyle='#ffd46b';c.font='bold 34px serif';c.textAlign='center';c.fillText('✦',30,42)}}
+ c.restore()
+}
+function draw(){
+ let c=ctx;c.fillStyle='#0b1726';c.fillRect(0,0,540,900);
+ grid.forEach((r,y)=>r.forEach((v,x)=>{c.strokeStyle='#1a2a3c';c.strokeRect(x*60,y*60,60,60);if(v)tile(c,x*60,y*60,v)}));
+ if(mode!=='won'&&mode!=='lost'){
+ let y=p.y;while(fits({...p,y:y+1}))y++;
+ if(settings.ghost)for(let [dx,dy,v] of p.a)tile(c,(dx+p.x)*60,(dy+y)*60,v,true);
+ for(let [dx,dy,v] of p.a)tile(c,(dx+p.x)*60,(dy+p.y)*60,v)}
+ nc.clearRect(0,0,300,180);let h=Math.max(...next.a.map(v=>v[1]))+1;
+ next.a.forEach(([x,y,v])=>tile(nc,150-30*width(next.a)+60*x,90-30*h+60*y,v));
+ if(gameType==='career'&&flashUntil>performance.now()){c.save();c.globalAlpha=.10*(flashUntil-performance.now())/230;c.fillStyle='#ffcd70';c.fillRect(0,0,540,900);c.restore()}
+ $('points').textContent=score;$('record').textContent=gameType==='career'&&careerId!=='free'?activeContract().reward+' кр.':best;
+ $('power').textContent=gameType==='shift'?cores+' / '+difficulty.goal:gameType==='endless'||careerId==='free'?cores+' / ∞':String(cores);
+ $('prog').hidden=gameType!=='shift';$('prog').max=difficulty.goal;$('prog').value=cores;
+ if(gameType==='career')drawCareerHud();else $('well').classList.toggle('danger',false);$('activeDifficulty').textContent=difficulty.name;$('stats').textContent='Ряды · '+lines+'   Скорость · '+(1+speedLevel())
+}
+function start(){
+ if(gameType==='career'){if(careerConflict||mode==='won'||mode==='lost')leaveCareer();else if(mode==='paused'&&allowCareerWrite())resumeCareerPlay();return}
+ if(mode!=='paused'){applyDifficulty();mode='play';reset();beginStats()}
+ mode='play';$('difficultyPanel').hidden=true;$('difficulty').disabled=true;$('veil').hidden=true;
+ $('pause').textContent='Ⅱ Пауза';$('pause').disabled=false;last=performance.now();tone(420);draw()
+}
+function launch(type){
+ if(screen!=='menu')return;gameType=type;mode='ready';
+ $('difficulty').value=settings.difficulty;$('difficulty').disabled=false;
+ $('gameLabel').textContent='◈ ORBIT / '+gameTypes[type].toUpperCase();$('gameTitle').textContent='Орбитальная литейная';$('exitGame').textContent='← Меню';$('recordLabel').textContent='Рекорд режима';$('careerHud').hidden=true;$('equipmentControls').hidden=true;
+ showScreen('game');start()
+}
+function pause(){if(mode==='paused')start();else if(mode==='play'){overlay('paused','Пауза','Партия приостановлена','Продолжить');$('pause').textContent='▶ Играть';if(gameType==='career')snapshotCareer()}}
+function exitToMenu(){
+ if(screen!=='game')return;
+ if(gameType==='career'){leaveCareer();return}
+ if(mode==='play'||mode==='paused'){
+  const wasPlaying=mode==='play';if(wasPlaying)pause();
+  if(!confirm('Прервать текущую партию и вернуться в меню?')){if(wasPlaying)start();return}
+  finishStats('abandoned')
+ }
+ mode='ready';showScreen('menu')
+}
+function create(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el}
+const shapeNotes=[
+ ['Прямая','Три клетки в один ряд; стартовая фигура появляется вертикально.'],
+ ['Угол','Три клетки; удобна в двухрядных нишах.'],
+ ['Длинная Т','Пять клеток, широкое основание и длинная ножка.'],
+ ['Крест','Пять клеток, четыре выступа вокруг центра.'],
+ ['Скоба','Пять клеток, зазор между двумя выступами.'],
+ ['Лестница','Пять клеток со ступенчатым смещением.'],
+ ['Длинный угол','Пять клеток, два плеча в три клетки.'],
+ ['Домино','Две клетки, самая компактная фигура.'],
+ ['Скошенный блок','Пять клеток: три в одном ряду и две в соседнем.']
+];
+function renderGuide(){
+ const root=$('guideGrid');root.replaceChildren();
+ kinds.forEach((_,i)=>{
+  const a=shapeCells(i),w=width(a),h=Math.max(...a.map(v=>v[1]))+1;
+  const card=create('article','shape-card'),canvas=create('canvas');
+  canvas.width=180;canvas.height=180;canvas.setAttribute('aria-label',shapeNotes[i][0]+', '+a.length+' клеток');
+  const c=canvas.getContext('2d');a.forEach(([x,y,v],j)=>tile(c,90-30*w+60*x,90-30*h+60*y,j===0?-v:v));
+  card.append(canvas,create('h3','',shapeNotes[i][0]),create('small','',a.length+' клеток · '+w+'×'+h),create('p','',shapeNotes[i][1]));root.append(card)
+ })
+}
+function renderStats(){
+ const root=$('statsGrid');root.replaceChildren();
+ let started=0,ended=0,wins=0;
+ for(const type of Object.keys(gameTypes))for(const id of Object.keys(difficulties)){
+  const r=history[type+':'+id],finished=r.won+r.lost+r.abandoned;started+=r.started;ended+=finished;wins+=r.won;
+  const card=create('article','stat-card'),dl=create('dl');
+  card.append(create('small','',gameTypes[type]),create('h3','',difficulties[id].name),create('label','','Рекорд'),create('div','rec',String(readBest(type,id))));
+  for(const [label,value] of [['Начато',r.started],['Победы',type==='shift'?r.won:'—'],['Поражения',r.lost],['Прервано',r.abandoned],['Незавершённые',Math.max(0,r.started-finished)],['Очки (сумма)',r.score],['Ряды',r.lines],['Ядра',r.cores]])dl.append(create('dt','',label),create('dd','',String(value)));
+  card.append(dl);root.append(card)
+ }
+ $('statsSummary').textContent='Начато: '+started+' · Завершено или прервано: '+ended+' · Победы в сменах: '+wins;
+ const recent=$('recentGames');recent.replaceChildren();
+ if(!recentGames.length)recent.append(create('p','','Здесь появятся завершённые и прерванные партии.'));
+ for(const r of recentGames){
+  const card=create('article','recent-row'),left=create('div');
+  left.append(create('b','',gameTypes[r.type]+' · '+difficulties[r.difficulty].name),create('p','',new Date(r.at).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'})+' · '+({won:'Победа',lost:'Поражение',abandoned:'Прервано'})[r.result]));
+  card.append(left,create('div','',r.score+' очков · '+r.lines+' ряд. · '+r.cores+' ядер'));recent.append(card)
+ }
+}
+$('menuDifficulty').onchange=()=>setPreferredDifficulty($('menuDifficulty').value);
+$('difficulty').onchange=()=>{updateDifficultyHint();if(mode==='won'||mode==='lost')setPreferredDifficulty(selectedDifficulty())};
+$('launchShift').onclick=()=>launch('shift');$('launchEndless').onclick=()=>launch('endless');
+$('openGuide').onclick=()=>showScreen('guide');$('openStats').onclick=()=>showScreen('stats');$('openSettings').onclick=()=>showScreen('settings');
+for(const id of ['backGuide','backStats','backSettings'])$(id).onclick=()=>showScreen('menu');
+$('go').onclick=start;$('pause').onclick=pause;$('exitGame').onclick=exitToMenu;
+$('audioBtn').onclick=()=>setSound(!sound);$('ghostBtn').onclick=()=>setGhost(!settings.ghost);
+$('soundSetting').onchange=()=>setSound($('soundSetting').checked);$('ghostSetting').onchange=()=>setGhost($('ghostSetting').checked);$('musicSetting').onchange=()=>{settings.music=$('musicSetting').checked;saveSettings();syncSettings()};
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>action(b.dataset.a));
+document.addEventListener('keydown',e=>{
+ if(screen!=='game'){if(e.code==='Escape'&&screen!=='menu'&&!e.repeat)showScreen('menu');return}
+ if(e.target===$('difficulty')&&!$('difficulty').disabled)return;
+ if(e.target?.tagName==='BUTTON'&&(e.code==='Enter'||(e.code==='Space'&&mode!=='play')))return;
+ if(gameType==='career'&&!e.repeat&&['KeyR','KeyC','KeyV'].includes(e.code)){e.preventDefault();equipmentAction({KeyR:'reserve',KeyC:'cool',KeyV:'vent'}[e.code]);return}
+ let a={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'t',ArrowDown:'d',Space:'f'}[e.code];
+ if(e.code==='Escape'&&!e.repeat){e.preventDefault();pause()}
+ if(e.code==='Enter'&&mode!=='play'&&!e.repeat){e.preventDefault();start()}
+ if(a){e.preventDefault();if(!e.repeat||!['f','t'].includes(a))action(a)}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')pause()});
+function tick(t){
+ if(screen==='game'&&mode==='play'&&t-last>=fallInterval()){last=t;action('d')}
+ if(screen==='game'&&gameType==='career'&&flashUntil){draw();if(t>=flashUntil)flashUntil=0}
+ if(screen==='game'&&mode==='play'&&sound&&settings.music&&t-lastMusic>=2600){lastMusic=t;cue('music')}
+ requestAnimationFrame(tick)
+}
+/* ---- CAREER: data, economy and save contract ---- */
+const CAREER_KEY='orbit-foundry-career-v1';
+const sectors=[
+ ['01','ПРИЧАЛ «ИСКРА»','Первые поставки. Калибровка печи и начало производства.'],
+ ['02','ПОЯС ОБЛОМКОВ','Растёт поток сырья. Подключается резервное оборудование.'],
+ ['03','СЕКТОР ПЕРЕРАБОТКИ','Отделение сплавов, заказы на точную производительность.'],
+ ['04','СБОРОЧНЫЙ УЗЕЛ','Сложные поставки и строгий лимит загрузки.'],
+ ['05','ОРБИТАЛЬНАЯ ВЕРФЬ','Запуск полного промышленного комплекса.']
+];
+const contracts=[
+ ['Первый тигель','easy','standard',{cores:4},20,100,'Получите первые чистые ядра из подготовленного сырья.'],
+ ['Чистый слиток','easy','paired',{lines:4},25,110,'Очистите четыре ряда, перерабатывая неполную заготовку.'],
+ ['Нулевой цикл','easy','clean',{score:1800},32,120,'Пустой отсек. Создайте производство с нуля.'],
+ ['Пусковой заказ','easy','standard',{cores:6,lines:5},30,150,'Сдайте комплект ядер и листового металла.'],
+ ['Разбор корпуса','normal','clean',{lines:5},36,170,'Без готовых рядов. Переработайте корпус списанного корабля.'],
+ ['Редкие включения','normal','paired',{cores:7},38,180,'Выделите ценные ядра из двухрядной заготовки.'],
+ ['Пакетная плавка','normal','clean',{multi:1,score:2200},42,190,'Хотя бы один раз выплавьте два или более рядов одновременно.'],
+ ['Резерв причала','normal','standard',{score:3000,lines:6},38,220,'Производительность и металл для нового причала.'],
+ ['Сложный лом','normal','staggered',{cores:8},48,240,'Неровный слой сырья требует аккуратной укладки.'],
+ ['Листовая линия','normal','paired',{lines:7},44,250,'Отгрузите серийную партию листов.'],
+ ['Чистый сплав','normal','clean',{score:3400},55,260,'Высокая производственная стоимость с пустого поля.'],
+ ['Силовой контур','normal','standard',{cores:10,lines:7},48,290,'Накопите ядра и металл для расширения станции.'],
+ ['Тяжёлый шлак','hard','staggered',{lines:8},55,310,'Ускоренная работа с неровным исходным слоем.'],
+ ['Редкая руда','hard','clean',{cores:10},60,320,'Из пустого отсека получите десять ядер.'],
+ ['Опорные фермы','hard','paired',{score:4200},60,330,'Высокая стоимость продукции на быстром конвейере.'],
+ ['Синхронная плавка','hard','standard',{multi:2,cores:10},64,360,'Две пакетные плавки и десять ядер.'],
+ ['Кольцо верфи','hard','staggered',{cores:12},65,380,'Переработайте сложный лом для первого кольца.'],
+ ['Обшивка ангаров','hard','clean',{lines:10},70,400,'Десять рядов с пустого поля.'],
+ ['Энергетическая магистраль','hard','paired',{score:5000,cores:12},72,430,'Сдайте сложный заказ на энергию и стоимость.'],
+ ['Пуск орбитальной верфи','hard','standard',{cores:16,lines:11,score:5300},80,600,'Заключительный комплексный заказ. Завершите полную станцию.']
+].map((c,i)=>Object.freeze({id:i,name:c[0],difficulty:c[1],layout:c[2],goal:Object.freeze(c[3]),limit:c[4],reward:c[5],description:c[6],sector:Math.floor(i/4)}));
+const equipmentDefs=Object.freeze({
+ reserve:{name:'Резервный захват',icon:'▣',unlock:1,cost:[100,650],help:'Удерживает или обменивает фигуру. 2 / 4 заряда на контракт; один обмен за ход.'},
+ cool:{name:'Контур охлаждения',icon:'❄',unlock:4,cost:[400,1000],help:'Замедляет падение на 3 фиксации. 1 / 2 заряда на контракт.'},
+ vent:{name:'Аварийный шлюз',icon:'⇑',unlock:8,cost:[700,1600],help:'Удаляет верхний занятый горизонт без очков и ядер. 1 / 2 заряда на контракт.'}
+});
+function initialCareer(){return {version:1,credits:0,completed:[],equipment:{reserve:0,cool:0,vent:0},attempts:0,failures:0,freeRuns:0,bestFree:0,active:null}}
+const roundEmpty=e=>({pieces:0,multi:0,held:null,holdUsed:false,charges:{reserve:e.reserve*2,cool:e.cool,vent:e.vent},slow:0});
+let careerLoadError=false,careerConflict=false,careerStoredRaw=null,career=initialCareer(),careerRound=null,careerId=null,flashUntil=0,lastMusic=0;
+const COUNT_CAP=1e9;
+const copy=x=>JSON.parse(JSON.stringify(x));
+const int=(x,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(x)&&x>=min&&x<=max;
+const exactFields=(v,fields)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===fields.length&&fields.every(k=>Object.hasOwn(v,k));
+const assertSave=(condition,msg)=>{if(!condition)throw Error(msg)};
+function earnedCredits(completed){return completed.reduce((n,r)=>n+contracts[r.id].reward,0)}
+function spentCredits(e){return Object.keys(equipmentDefs).reduce((n,k)=>n+equipmentDefs[k].cost.slice(0,e[k]).reduce((a,b)=>a+b,0),0)}
+function meetsGoal(contract,s){return Object.entries(contract.goal).every(([k,v])=>s[k]>=v)}
+function validMetrics(r){
+ if(!['score','lines','cores','pieces','multi'].every(k=>int(r[k]))||r.pieces>COUNT_CAP||r.multi>r.pieces||r.lines>3*r.pieces||r.cores>9*r.lines||r.multi*2>r.lines)return false;
+ const bonus=(r.score-r.pieces*10-r.cores*160)/100;
+ if(!int(bonus,r.lines+2*r.multi,3*r.lines))return false;
+ const triples=(bonus-r.lines-2*r.multi)/4,doubles=r.multi-triples,singles=r.lines-2*doubles-3*triples;
+ return int(triples)&&int(doubles)&&int(singles)&&singles+r.multi<=r.pieces
+}
+function validPiece(piece,grid=null){
+ if(!exactFields(piece,['a','x','y'])||!Array.isArray(piece.a)||!piece.a.length||piece.a.length>5||!int(piece.x,0,8)||!int(piece.y,0,14))return false;
+ const a=piece.a;if(!a.every(v=>Array.isArray(v)&&v.length===3&&int(v[0],0,2)&&int(v[1],0,2)&&Number.isInteger(v[2])&&Math.abs(v[2])>=1&&Math.abs(v[2])<=9))return false;
+ const kind=Math.abs(a[0][2])-1;if(a.filter(v=>v[2]<0).length!==1||a.some(v=>Math.abs(v[2])!==kind+1))return false;
+ const sign=c=>c.map(([x,y])=>x+','+y).sort().join(';');
+ const target=sign(a);let geometry=shapeCells(kind),ok=false;
+ for(let i=0;i<4;i++){if(sign(geometry)===target)ok=true;const h=Math.max(...geometry.map(v=>v[1]));geometry=geometry.map(([x,y,v])=>[h-y,x,v])}
+ if(!ok||a.some(([x,y])=>piece.x+x>=9||piece.y+y>=15))return false;
+ return !grid||a.every(([x,y])=>grid[piece.y+y][piece.x+x]===0)
+}
+function validateCareer(v){
+ assertSave(exactFields(v,['version','credits','completed','equipment','attempts','failures','freeRuns','bestFree','active'])&&v.version===1,'Неизвестный формат карьеры');
+ assertSave(Array.isArray(v.completed)&&v.completed.length<=contracts.length,'Некорректный список контрактов');
+ for(let i=0;i<v.completed.length;i++){
+  const r=v.completed[i],c=contracts[i];assertSave(exactFields(r,['id','score','lines','cores','pieces','multi'])&&r.id===i&&validMetrics(r)&&r.pieces>0&&r.pieces<=c.limit&&meetsGoal(c,r),'Некорректный результат контракта '+(i+1))
+ }
+ assertSave(exactFields(v.equipment,Object.keys(equipmentDefs))&&Object.entries(v.equipment).every(([k,n])=>int(n,0,2)&&(!n||v.completed.length>=equipmentDefs[k].unlock)),'Некорректное оборудование');
+ assertSave(int(v.credits)&&v.credits===earnedCredits(v.completed)-spentCredits(v.equipment),'Нарушена целостность баланса');
+ assertSave(['attempts','failures','freeRuns'].every(k=>int(v[k],0,COUNT_CAP))&&int(v.bestFree,0,5230*COUNT_CAP)&&v.attempts===v.completed.length+v.failures+v.freeRuns+(v.active!==null?1:0),'Нарушен учёт попыток');
+ if(v.active!==null){
+  const a=v.active;
+  assertSave(exactFields(a,['id','difficulty','grid','p','next','score','lines','cores','bag','round']),'Некорректная активная партия');
+  const free=a.id==='free',c=contracts[v.completed.length];
+  assertSave(free?v.completed.length===contracts.length:c&&a.id===c.id,'Активен недоступный контракт');
+  assertSave(typeof a.difficulty==='string'&&Object.hasOwn(difficulties,a.difficulty)&&(free||a.difficulty===c.difficulty),'Некорректная сложность партии');
+  assertSave(Array.isArray(a.grid)&&a.grid.length===15&&a.grid.every(r=>Array.isArray(r)&&r.length===9&&r.every(x=>Number.isInteger(x)&&x>=-9&&x<=9)&&!r.every(Boolean)),'Некорректное поле');
+  assertSave(validPiece(a.p,a.grid)&&validPiece(a.next)&&a.next.y===0&&a.next.x===Math.floor((9-width(a.next.a))/2),'Некорректные фигуры');
+  assertSave(['score','lines','cores'].every(k=>int(a[k]))&&Array.isArray(a.bag)&&a.bag.length<=9&&a.bag.every(x=>int(x,0,8))&&new Set(a.bag).size===a.bag.length,'Некорректная очередь');
+  const r=a.round,max=roundEmpty(v.equipment).charges;
+  assertSave(exactFields(r,['pieces','multi','held','holdUsed','charges','slow'])&&int(r.pieces)&&int(r.multi,0,r.pieces)&&typeof r.holdUsed==='boolean'&&int(r.slow,0,3)&&(!r.slow||v.equipment.cool>0),'Некорректное состояние производства');
+  assertSave(r.held===null||(v.equipment.reserve>0&&validPiece(r.held)&&r.held.y===0&&r.held.x===Math.floor((9-width(r.held.a))/2)),'Некорректный резерв');
+  assertSave(exactFields(r.charges,Object.keys(max))&&Object.keys(max).every(k=>int(r.charges[k],0,max[k]))&&(!r.held||r.charges.reserve<max.reserve)&&(!r.holdUsed||r.held!==null)&&(!r.slow||r.charges.cool<max.cool),'Некорректные заряды оборудования');
+  assertSave(validMetrics({...a,pieces:r.pieces,multi:r.multi}),'Несогласованные производственные показатели');
+  assertSave(free?r.pieces<COUNT_CAP:(r.pieces<c.limit&&!meetsGoal(c,{...a,multi:r.multi})),'Активная партия уже завершена')
+ }
+ return copy(v)
+}
+/* Optimistic concurrency guard: prevent a stale session overwriting a newer save.
+   localStorage has no cross-tab atomic CAS; single-writer use remains recommended. */
+function loadCareer(){
+ career=initialCareer();careerLoadError=false;careerConflict=false;
+ careerStoredRaw=readStorage(CAREER_KEY);if(careerStoredRaw===null)return;
+ try{career=validateCareer(JSON.parse(careerStoredRaw))}catch{careerLoadError=true}
+}
+function haltCareerConflict(){
+ careerConflict=true;
+ if(screen==='game'&&gameType==='career'&&['play','paused'].includes(mode)){
+  overlay('paused','Сохранение изменилось','Другая вкладка записала новую карьеру. Эта партия остановлена, запись заблокирована.','На станцию');
+  $('pause').disabled=true;
+ }
+ if(screen==='career')renderCareer();
+}
+function allowCareerWrite(){
+ if(careerConflict)return false;
+ try{if(localStorage.getItem(CAREER_KEY)!==careerStoredRaw){haltCareerConflict();return false}}
+ catch{storageFailed=true}
+ return true
+}
+function saveCareer(){
+ if(!allowCareerWrite())return false;
+ try{const raw=JSON.stringify(career);localStorage.setItem(CAREER_KEY,raw);careerStoredRaw=raw}
+ catch{storageFailed=true}
+ return true
+}
+function reloadCareer(){
+ if(screen!=='career'||!careerConflict||!confirm('Загрузить более новое сохранение? Локальная копия этой вкладки будет отброшена.'))return;
+ loadCareer();careerRound=null;mode='ready';renderCareer()
+}
+function activeContract(){return careerId==='free'?null:contracts[careerId]}
+function careerMetrics(){return {score,lines,cores,pieces:careerRound.pieces,multi:careerRound.multi}}
+function snapshotCareer(){
+ if(gameType!=='career'||!careerRound||!['play','paused'].includes(mode)||!allowCareerWrite())return;
+ career.active=copy({id:careerId,difficulty:difficultyId,grid,p,next,score,lines,cores,bag,round:careerRound});saveCareer()
+}
+function setupCareerBoard(layout){
+ if(layout==='standard')return;
+ grid=Array.from({length:15},row);
+ if(layout==='paired')for(let y=13;y<15;y++)for(let x=0;x<9;x++)if(x!==4)grid[y][x]=(y===14&&x===2?-1:1)*(1+(x+y)%5);
+ if(layout==='staggered'){
+  for(let x=0;x<9;x++)if(![2,4,7].includes(x))grid[14][x]=(x===5?-1:1)*(1+x%5);
+  for(let x of [0,1,5,6])grid[13][x]=1+x%5;
+ }
+}
+function beginCareer(id){
+ if(screen!=='career'||career.active||!allowCareerWrite())return;
+ if(career.attempts>=COUNT_CAP){$('careerNotice').textContent='Достигнут технический предел числа загрузок карьеры.';return}
+ const free=id==='free';if(free?career.completed.length!==contracts.length:id!==career.completed.length||id>=contracts.length)return;
+ if(careerLoadError){if(!confirm('Сохранение повреждено. Начать новую карьеру и заменить повреждённое сохранение?'))return;careerLoadError=false}
+ careerId=id;gameType='career';difficultyId=free?settings.difficulty:contracts[id].difficulty;difficulty=difficulties[difficultyId];best=free?career.bestFree:0;
+ careerRound=roundEmpty(career.equipment);mode='play';reset();setupCareerBoard(free?'standard':contracts[id].layout);
+ career.attempts++;showScreen('game');setCareerGameUI();resumeCareerPlay();snapshotCareer()
+}
+function continueCareer(){
+ if(screen!=='career'||!career.active||!allowCareerWrite())return;
+ const a=copy(career.active);careerId=a.id;gameType='career';difficultyId=a.difficulty;difficulty=difficulties[difficultyId];best=careerId==='free'?career.bestFree:0;
+ ({grid,p,next,score,lines,cores,bag}=a);if(careerId==='free')best=Math.max(best,score);careerRound=a.round;mode='play';showScreen('game');setCareerGameUI();resumeCareerPlay()
+}
+function setCareerGameUI(){
+ $('gameLabel').textContent=careerId==='free'?'◈ ORBIT / СВОБОДНОЕ ПРОИЗВОДСТВО':'◈ ORBIT / КОНТРАКТ '+String(careerId+1).padStart(2,'0');
+ $('gameTitle').textContent=careerId==='free'?'Свободное производство':activeContract().name;$('exitGame').textContent='← Станция';
+ $('careerHud').hidden=false;$('equipmentControls').hidden=false;$('recordLabel').textContent=careerId==='free'?'Рекорд производства':'Вознаграждение';
+}
+function resumeCareerPlay(){
+ if(careerConflict)return;mode='play';$('veil').hidden=true;$('difficultyPanel').hidden=true;$('difficulty').disabled=true;$('pause').disabled=false;
+ $('go').textContent='Продолжить';$('pause').textContent='Ⅱ Пауза';last=performance.now();tone(420);draw()
+}
+function completeCareer(won,reason){
+ if(!allowCareerWrite())return;
+ const free=careerId==='free',metrics=careerMetrics(),contract=activeContract();
+ if(free){career.freeRuns++;career.bestFree=Math.max(career.bestFree,score)}
+ else if(won){career.completed.push({id:careerId,...metrics});career.credits+=contract.reward}
+ else career.failures++;
+ career.active=null;if(!saveCareer())return;
+ const final=won&&career.completed.length===contracts.length;
+ overlay(won?'won':'lost',final?'Верфь введена в строй!':won?'Контракт выполнен':reason,
+   score+' очков · '+cores+' ядер'+(won?' · +'+contract.reward+' кр.':'')+(final?' · Свободное производство открыто':''),'На станцию');
+ cue(won?'reward':'alarm');draw()
+}
+function careerAfterLock(n){
+ if(!allowCareerWrite())return;
+ careerRound.pieces++;if(n>=2)careerRound.multi++;careerRound.holdUsed=false;if(careerRound.slow>0)careerRound.slow--;
+ if(careerId==='free')best=Math.max(best,score);
+ if(n){flashUntil=performance.now()+230;cue(n>=2?'melt':'line')}
+ const c=activeContract();
+ if(c&&meetsGoal(c,careerMetrics())){completeCareer(true);return}
+ if(!fits(p)){completeCareer(false,'Отсек заполнен');return}
+ if(!c&&careerRound.pieces>=COUNT_CAP){completeCareer(false,'Достигнут технический предел партии');return}
+ if(c&&careerRound.pieces>=c.limit){completeCareer(false,'Лимит загрузки исчерпан');return}
+ snapshotCareer()
+}
+function leaveCareer(){
+ if(['play','paused'].includes(mode)){snapshotCareer()}
+ mode='ready';showScreen('career')
+}
+function abandonCareer(){
+ if(screen!=='career'||!career.active||!allowCareerWrite()||!confirm('Прервать сохранённую партию? Награда за неё не начислится.'))return;
+ if(career.active.id==='free'){career.freeRuns++;career.bestFree=Math.max(career.bestFree,career.active.score)}else career.failures++;
+ career.active=null;saveCareer();renderCareer()
+}
+function buyUpgrade(k){
+ if(screen!=='career'||career.active||!Object.hasOwn(equipmentDefs,k)||!allowCareerWrite())return;
+ const d=equipmentDefs[k],level=career.equipment[k];if(level>=2||career.completed.length<d.unlock||career.credits<d.cost[level])return;
+ career.credits-=d.cost[level];career.equipment[k]++;saveCareer();cue('reward');renderCareer()
+}
+function equipmentAction(k){
+ if(screen!=='game'||gameType!=='career'||mode!=='play'||!careerRound.charges[k]||!allowCareerWrite())return;
+ if(k==='reserve'){
+  if(careerRound.holdUsed)return;
+  const previous={a:copy(p.a),x:Math.floor((9-width(p.a))/2),y:0},incoming=careerRound.held?copy(careerRound.held):copy(next);
+  if(!fits(incoming))return;
+  p=incoming;if(!careerRound.held)next=make();careerRound.held=previous;careerRound.holdUsed=true
+ }else if(k==='cool'){
+  if(careerRound.slow)return;careerRound.slow=3
+ }else if(k==='vent'){
+  const y=grid.findIndex(r=>r.some(Boolean));if(y<0)return;grid[y]=row()
+ }else return;
+ careerRound.charges[k]--;last=performance.now();snapshotCareer();cue('equip');draw()
+}
+const goalNames={cores:'Ядра',lines:'Ряды',score:'Очки',multi:'Пакетные плавки'};
+const layoutNames={standard:'Калибровочная заготовка',paired:'Два подготовленных ряда',clean:'Пустой отсек',staggered:'Неровный лом'};
+function goalText(c){return Object.entries(c.goal).map(([k,v])=>goalNames[k]+': '+v).join(' · ')}
+function renderCareer(){
+ const n=career.completed.length,stage=Math.min(5,Math.floor(n/4)),c=contracts[n],active=career.active;
+ $('stationArt').setAttribute('data-stage',String(stage));$('stationArt').setAttribute('data-reserve',String(career.equipment.reserve));$('stationArt').setAttribute('data-cool',String(career.equipment.cool));$('stationArt').setAttribute('data-vent',String(career.equipment.vent));
+ $('careerStage').textContent=n===20?'ПРОМЫШЛЕННЫЙ КОМПЛЕКС / ВВЕДЁН В СТРОЙ':sectors[Math.min(4,stage)][0]+' / '+sectors[Math.min(4,stage)][1];
+ $('careerCredits').textContent=career.credits+' кр.';$('careerProgress').textContent=n+' / '+contracts.length;$('careerBar').value=n;
+ $('careerStatus').textContent='Попытки: '+career.attempts+' · Неудачи: '+career.failures+' · Свободные партии: '+career.freeRuns;
+ $('careerNotice').textContent=careerConflict?'В другой вкладке есть более новое сохранение. Запись заблокирована. Экспортируйте эту копию или загрузите новое сохранение.':careerLoadError?'Сохранение повреждено. Оно не будет заменено без подтверждения.':storageFailed?'Локальное хранилище недоступно: используйте экспорт.':'Автосохранение после фиксации фигуры, паузы и выхода.';
+ $('careerCurrent').textContent=active?'Контракт сохранён':c?'Следующий заказ · '+c.name:'Станция завершена';
+ $('careerBrief').textContent=active?'Продолжите сохранённую партию.':c?c.description+' '+goalText(c)+' · '+difficulties[c.difficulty].name+' · максимум '+c.limit+' загрузок · '+layoutNames[c.layout]+'. Награда: '+c.reward+' кр.':'Все производственные заказы выполнены. Свободное производство доступно без ограничений по ядрам.';
+ $('careerStart').hidden=!!active||!c;$('careerStart').textContent='Начать контракт '+(n+1);
+ $('careerResume').hidden=!active;$('careerAbandon').hidden=!active;$('careerFree').hidden=!!active||n!==contracts.length;
+ $('careerReload').hidden=!careerConflict;for(const id of ['careerStart','careerResume','careerAbandon','careerFree','careerReset'])$(id).disabled=careerConflict;
+ const root=$('contractList');root.replaceChildren();
+ for(const sector of sectors.map((_,i)=>i)){
+  const group=create('article','sector-card');group.append(create('small','',sectors[sector][0]+' / '+sectors[sector][1]),create('p','',sectors[sector][2]));
+  for(const item of contracts.filter(x=>x.sector===sector)){
+   const state=item.id<n?'done':item.id===n?'current':'locked',li=create('div','contract-row '+state);
+   li.append(create('span','contract-index',state==='done'?'✓':String(item.id+1).padStart(2,'0')),create('div','',item.name),create('span','contract-state',state==='done'?'Сдан':state==='current'?'Доступен':'Закрыт'));
+   li.setAttribute('title',goalText(item)+' · '+item.reward+' кр. · '+difficulties[item.difficulty].name);if(state==='current')li.append(create('small','contract-details',goalText(item)+' · '+item.reward+' кр.'));group.append(li)
+  }root.append(group)
+ }
+ const shop=$('equipmentList');shop.replaceChildren();
+ for(const [k,d] of Object.entries(equipmentDefs)){
+  const level=career.equipment[k],card=create('article','equipment-card'),btn=create('button','','');
+  card.append(create('small','',d.icon+' / УРОВЕНЬ '+level+' ИЗ 2'),create('h3','',d.name),create('p','',d.help));
+  btn.textContent=level===2?'Установлено полностью':n<d.unlock?'Откроется после заказа '+d.unlock:active?'Завершите или прервите партию':'Установить уровень '+(level+1)+' · '+d.cost[level]+' кр.';
+  btn.disabled=careerConflict||level===2||n<d.unlock||!!active||career.credits<d.cost[level];btn.onclick=()=>buyUpgrade(k);card.append(btn);shop.append(card)
+ }
+ $('achievementList').textContent=[n>=1?'✦ Первая плавка':null,n>=4?'✦ Причал запущен':null,n>=12?'✦ Промышленный контур':null,Object.values(career.equipment).some(x=>x===2)?'✦ Мастер оборудования':null,n===20?'✦ Владелец верфи':null,career.freeRuns>0?'✦ Свободная орбита':null].filter(Boolean).join('   ·   ')||'Первое достижение откроется после контракта.';
+}
+function drawCareerHud(){
+ const c=activeContract(),m=careerMetrics(),parts=c?Object.entries(c.goal).map(([k,v])=>goalNames[k]+': '+m[k]+' / '+v):['Свободное производство'];
+ $('careerGoals').textContent=parts.join(' · ');$('careerTurns').textContent='Загрузки: '+m.pieces+(c?' / '+c.limit:'')+' · '+(c?'+ '+c.reward+' кр.':'Рекорд '+best);
+ const danger=grid.slice(0,4).some(r=>r.some(Boolean));$('dangerNotice').textContent=[danger?'⚠ Отсек близок к заполнению':null,c&&c.limit-m.pieces<=5?'⚠ Осталось загрузок: '+Math.max(0,c.limit-m.pieces):null,storageFailed?'⚠ Сохранение недоступно; экспортируйте со станции.':null].filter(Boolean).join(' · ')||'Режим печи штатный';$('well').classList.toggle('danger',danger);
+ $('careerGauge').hidden=!c;if(c){$('careerGauge').max=100;$('careerGauge').value=Math.floor(100*Object.entries(c.goal).reduce((a,[k,v])=>a+Math.min(1,m[k]/v),0)/Object.keys(c.goal).length)}
+ $('reserveState').textContent=careerRound.held?'Резерв: '+shapeNotes[Math.abs(careerRound.held.a[0][2])-1][0]:'Резерв пуст';
+ for(const key of Object.keys(equipmentDefs)){const el=$(key+'Ability');el.hidden=career.equipment[key]===0;el.textContent=equipmentDefs[key].icon+' '+({reserve:'Захват R',cool:'Охлаждение C',vent:'Шлюз V'})[key]+' · '+careerRound.charges[key]+(key==='cool'&&careerRound.slow?' (активно)':'');el.disabled=mode!=='play'||!careerRound.charges[key]||(key==='reserve'&&careerRound.holdUsed)||(key==='cool'&&careerRound.slow>0)}
+ $('equipmentControls').hidden=Object.values(career.equipment).every(x=>!x)
+}
+function resetCareer(){
+ if(screen!=='career'||!allowCareerWrite()||!confirm('Сбросить ВСЮ карьеру, кредиты и оборудование? Классические рекорды и настройки останутся. Сначала можно экспортировать сохранение.'))return;
+ career=initialCareer();careerLoadError=false;saveCareer();renderCareer()
+}
+/* ---- portable local save files ---- */
+function collectPortable(){
+ const records={};for(const type of Object.keys(gameTypes))for(const id of Object.keys(difficulties))records[recordKey(type,id)]=readBest(type,id);
+ return {format:'OrbitFoundry-save',version:1,career:copy(career),settings:copy(settings),stats:copy({...history,recent:recentGames}),records}
+}
+function validatePortable(v){
+ assertSave(exactFields(v,['format','version','career','settings','stats','records'])&&v.format==='OrbitFoundry-save'&&v.version===1,'Неподдерживаемый файл');
+ const c=validateCareer(v.career),s=v.settings;
+ assertSave(exactFields(s,['sound','ghost','difficulty','music'])&&typeof s.sound==='boolean'&&typeof s.ghost==='boolean'&&typeof s.music==='boolean'&&typeof s.difficulty==='string'&&Object.hasOwn(difficulties,s.difficulty),'Некорректные настройки');
+ const keys=Object.keys(history),stats=v.stats;
+ assertSave(exactFields(stats,[...keys,'recent'])&&Array.isArray(stats.recent)&&stats.recent.length<=20,'Некорректный журнал партий');
+ for(const k of keys){const r=stats[k];assertSave(exactFields(r,fields)&&fields.every(f=>int(r[f]))&&r.started>=r.won+r.lost+r.abandoned,'Некорректная статистика '+k)}
+ for(const r of stats.recent){assertSave(exactFields(r,['type','difficulty','result','at','score','lines','cores'])&&typeof r.type==='string'&&Object.hasOwn(gameTypes,r.type)&&typeof r.difficulty==='string'&&Object.hasOwn(difficulties,r.difficulty)&&['won','lost','abandoned'].includes(r.result)&&typeof r.at==='string'&&Number.isFinite(Date.parse(r.at))&&['score','lines','cores'].every(k=>int(r[k])),'Некорректная запись партии')}
+ const expected=Object.keys(collectPortable().records);assertSave(exactFields(v.records,expected)&&expected.every(k=>int(v.records[k])),'Некорректные рекорды');
+ return {career:c,settings:copy(s),stats:copy(stats),records:copy(v.records)}
+}
+function applyPortable(v){
+ const data=validatePortable(v);if(!allowCareerWrite())throw Error('Карьерное сохранение изменилось в другой вкладке. Загрузите его со станции.');
+ const previous=career;career=data.career;
+ if(!saveCareer()){career=previous;throw Error('Запись заблокирована: появилось более новое сохранение')}
+ careerLoadError=false;settings=data.settings;sound=settings.sound;saveSettings();
+ for(const k of Object.keys(history))history[k]=data.stats[k];recentGames.splice(0,recentGames.length,...data.stats.recent);saveStats();
+ for(const type of Object.keys(gameTypes))for(const id of Object.keys(difficulties)){const k=recordKey(type,id),best=Math.max(readBest(type,id),data.records[k]);sessionBests[k]=best;writeStorage(k,String(best))}
+ syncSettings();showScreen(screen==='career'?'career':'settings')
+}
+function exportSave(){
+ try{if(careerLoadError)throw Error('Карьерное сохранение повреждено. Исходная запись не заменена.');const data=collectPortable();validatePortable(data);const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='OrbitFoundry-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);$('transferNotice').textContent='Файл сохранения подготовлен.'}
+ catch(e){$('transferNotice').textContent='Экспорт не выполнен: '+e.message}
+}
+async function importSave(file){
+ if(!file)return;
+ try{
+  if(file.size>1024*1024)throw Error('Файл больше 1 МБ');const v=JSON.parse(await file.text());validatePortable(v);if(screen!=='settings')throw Error('Вернитесь в настройки и повторите импорт');
+  if(!confirm('Заменить карьеру, настройки и журнал импортированными? Рекорды не будут уменьшены.'))return;
+  applyPortable(v);$('transferNotice').textContent=storageFailed?'Сохранение загружено в память; локальное хранилище недоступно.':'Сохранение загружено.';
+ }catch(e){$('transferNotice').textContent='Импорт отклонён: '+e.message}
+ finally{$('saveInput').value=''}
+}
+function bindCareer(){
+ $('openCareer').onclick=()=>showScreen('career');$('backCareer').onclick=()=>showScreen('menu');
+ $('careerStart').onclick=()=>beginCareer(career.completed.length);$('careerReload').onclick=reloadCareer;$('careerResume').onclick=continueCareer;$('careerFree').onclick=()=>beginCareer('free');$('careerAbandon').onclick=abandonCareer;$('careerReset').onclick=resetCareer;
+ for(const key of Object.keys(equipmentDefs))$(key+'Ability').onclick=()=>equipmentAction(key);
+ $('exportSave').onclick=exportSave;$('importSave').onclick=()=>$('saveInput').click();$('saveInput').onchange=()=>importSave($('saveInput').files?.[0]);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)snapshotCareer()});window.addEventListener('beforeunload',snapshotCareer);window.addEventListener('storage',e=>{if(e.key===CAREER_KEY||e.key===null)allowCareerWrite()});
+}
+/* ---- Synthesized sound; no network or asset downloads ---- */
+function cue(kind){
+ if(!sound)return;
+ try{
+  audio??=new AudioContext();const seq={melt:[330,495,660],line:[440,660],reward:[392,523,659,784],alarm:[165,123],equip:[294,440],music:[147,220,294]}[kind]||[420];
+  seq.forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.065;o.type=kind==='alarm'?'triangle':'sine';o.frequency.value=f;o.connect(g);g.connect(audio.destination);g.gain.setValueAtTime(kind==='music'?.014:.035,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.start(t);o.stop(t+.19)})
+ }catch{}
+}
+
+loadCareer();bindCareer();$('careerExport').onclick=()=>{exportSave();$('careerNotice').textContent=$('transferNotice').textContent};$('difficulty').value=settings.difficulty;applyDifficulty();reset();renderGuide();syncSettings();showScreen('menu');requestAnimationFrame(tick);
+</script></html>

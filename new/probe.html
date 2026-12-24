@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>АСТРО-ПРИИСК — космическая шахтёрская станция</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="stars" aria-hidden="true"></div>
+
+<!-- ===== ГЛАВНОЕ МЕНЮ ===== -->
+<section id="menu-screen" class="screen">
+  <div class="menu-box">
+    <div class="menu-title">АСТРО&#8209;ПРИИСК</div>
+    <div class="menu-sub">космическая шахтёрская станция</div>
+    <p class="menu-desc">
+      Вы — командир автономной шахтёрской станции на краю астероидного поля.
+      Добывайте руду, плавьте слитки, собирайте электронику и продавайте её на орбитальном рынке,
+      чтобы превратить жалкий модуль в Ядро Галактики.
+    </p>
+    <div class="menu-buttons">
+      <button class="btn btn-primary btn-big" id="btn-continue">Продолжить игру</button>
+      <button class="btn btn-big" id="btn-new-game">Новая игра</button>
+      <button class="btn btn-ghost btn-big" id="btn-import-menu">Загрузить сохранение из файла</button>
+      <button class="btn btn-ghost btn-big" id="btn-about">Как играть</button>
+    </div>
+    <div class="menu-saveinfo" id="menu-saveinfo"></div>
+  </div>
+</section>
+
+<!-- ===== ИГРА ===== -->
+<section id="game-screen" class="screen hidden">
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="station-name" id="hud-station-name">Станция</span>
+      <span class="rank-badge" id="hud-rank"></span>
+    </div>
+    <div class="topbar-stats">
+      <div class="stat" title="Кредиты — основная валюта станции">
+        <span class="stat-icon">💰</span><span class="stat-value" id="hud-credits" data-bind="credits">0</span>
+      </div>
+      <div class="stat energy" title="Энергия в аккумуляторе / ёмкость · генерация в секунду">
+        <span class="stat-icon">⚡</span>
+        <div class="energy-wrap">
+          <div class="energy-bar"><div class="energy-fill" id="hud-energy-fill"></div></div>
+          <span class="stat-value small" id="hud-energy" data-bind="energy-full">0/0</span>
+        </div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-ghost btn-sm" id="btn-sound" data-action="toggle-sound" title="Звук вкл/выкл">🔊</button>
+      <button class="btn btn-ghost btn-sm" id="btn-save" title="Сохранить игру">💾</button>
+      <button class="btn btn-ghost btn-sm" id="btn-menu" title="В главное меню">🏠</button>
+    </div>
+  </header>
+
+  <canvas id="station-scene" width="960" height="200" class="station-scene"></canvas>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="overview">Обзор</button>
+    <button class="tab" data-tab="mines">Шахты</button>
+    <button class="tab" data-tab="factory">Переработка</button>
+    <button class="tab" data-tab="market">Рынок</button>
+    <button class="tab" data-tab="fleet">Флот</button>
+    <button class="tab" data-tab="science">Наука</button>
+    <button class="tab" data-tab="station">Станция</button>
+  </nav>
+
+  <main id="tab-content" class="tab-content"></main>
+
+  <footer class="statusbar">
+    <span id="status-autosave">Автосохранение: включено</span>
+    <span id="status-clock"></span>
+  </footer>
+</section>
+
+<!-- ===== МОДАЛЬНЫЕ ОКНА ===== -->
+<div class="modal-overlay hidden" id="modal-overlay">
+  <div class="modal" id="modal">
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-actions" id="modal-actions"></div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<input type="file" id="import-file" accept=".json,application/json" class="hidden-input">
+
+<script>
+ const mem=new Map()
+ Object.defineProperty(window,"localStorage",{value:{setItem:(k,v)=>mem.set(k,v),getItem:k=>mem.get(k)||null,removeItem:k=>mem.delete(k)}})
+ </script><script src="game.js"></script>
+<script src="scene.js"></script>
+<script src="ui.js"></script>
+<script src="../probe.js"></script></body>
+</html>
