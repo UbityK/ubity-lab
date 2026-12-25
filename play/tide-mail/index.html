@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5efdd">
+  <title>Почта отлива · Береговое бюро</title>
+  <link rel="stylesheet" href="src/style.css">
+  <script defer src="src/engine.js"></script>
+  <script defer src="src/routes.js"></script>
+  <script defer src="src/ui.js"></script>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-mark" viewBox="0 0 52 38">
+      <g fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h44l-9 9H14zM15 20l5-10h12l6 10M23 10V4h7v6"/><path d="M3 32q5 4 10 0 5 4 10 0 5 4 10 0 5 4 10 0"/><path d="M21 15h9"/></g>
+    </symbol>
+    <symbol id="i-envelope" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m3 6 9 7 9-7M3 19l6-7m12 7-6-7"/></g></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 16h20M6 20h12m-12-5a6 6 0 0 1 12 0M12 2v3M3.3 7l2.4 2M21 7l-2.5 2"/></g></symbol>
+    <symbol id="i-tide" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8q3-4 6 0t6 0t6 0m-17 8h17m-4-4 4 4-4 4"/></g></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></g></symbol>
+    <symbol id="i-wait" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5.1" r="2"/><path d="M12 7.5v13M3.5 13c1 4.5 4 7 8.5 7.5 4.5-.5 7.5-3 8.5-7.5m-17 0 .4 4m-.4-4 3.8 1.7m13.2-1.7-.4 4m.4-4-3.8 1.7"/></g></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h10a5.5 5.5 0 0 1 0 11h-3M4 9l5-5M4 9l5 5"/></g></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 9A8 8 0 1 1 4 15M4.5 4v5.5H10"/></g></symbol>
+    <symbol id="i-boat" viewBox="0 0 40 40"><g stroke="#243f3d" stroke-linecap="round" stroke-linejoin="round"><path d="M3 23h34l-7 9H12z" fill="#bf4936" stroke-width="2.25"/><path d="m10 23 3.5-11H26l5 11z" fill="#f8f0d8" stroke-width="2"/><path fill="#315a59" stroke="none" d="M15.2 14h5v5h-6.5zm7 0H25l2.1 5h-5z"/><path d="M20 11V5" fill="none" stroke-width="2"/><path d="m20 4 9 2.3-9 2z" fill="#b13d2a" stroke-width="1"/><path d="M6 34.6q2.5 1.8 4.7 0m4.5 0q2.4 1.8 4.6 0m4.6 0q2.5 1.8 4.7 0" fill="none" stroke="#416c65" stroke-width="1.5"/></g></symbol>
+    <symbol id="i-rock" viewBox="0 0 40 40"><g stroke-linecap="round" stroke-linejoin="round"><path d="M3 28 11 16l5 6 8-14 13 20z" fill="#44605a" stroke="#2a4946" stroke-width="1.8"/><path d="m9 21 2-4 4.2 5m5-4 3.8-7 6.4 11-6.4-5z" fill="#d2dbc0" stroke="none"/><path d="M3 32q3-2 6 0t6 0m6 0q3-2 6 0t6 0" fill="none" stroke="#426960" stroke-width="1.4"/></g></symbol>
+    <symbol id="i-buoy" viewBox="0 0 40 40"><g stroke="#4d4235" stroke-linecap="round" stroke-linejoin="round"><path d="M19.2 23V5" stroke-width="2.2"/><path d="m19.4 4.8 13.7 3.5-13.7 6z" fill="#c54b32" stroke-width="1.5"/><path d="M11 27c.5-5.8 3.8-8.5 8.6-8.5s8.6 3.1 9.1 8.5z" fill="#f6e8bc" stroke-width="1.8"/><path d="M9 27.5h22l-5 5H14z" fill="#c54b32" stroke-width="1.6"/><path d="M6 35.5q3-2 6 0t6 0m6 0q3-2 6 0" fill="none" stroke="#527c70" stroke-width="1.4"/></g></symbol>
+    <symbol id="i-spent" viewBox="0 0 40 40"><g fill="none" stroke="#537969" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="21" r="10" stroke-dasharray="2.5 3.5"/><path d="m15.5 21 3 3 6-7"/></g></symbol>
+    <symbol id="i-harbor" viewBox="0 0 40 40"><g stroke="#433f31" stroke-linejoin="round" stroke-linecap="round"><path d="M6 30V15l11-8.5L28 15v15" fill="#f6dfa3" stroke-width="1.7"/><path d="m4 15 13-9.5L30 15z" fill="#ad4835" stroke-width="1.5"/><path d="M13 30V19h8v11" fill="#36524d" stroke-width="1.5"/><path d="M3 30h32v3H3z" fill="#b48b56" stroke-width="1.4"/><path d="M7 33v4m22-4v4M33 18v12" fill="none" stroke-width="1.7"/></g></symbol>
+    <symbol id="i-current" viewBox="0 0 40 40"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20h26m-8-8 9 8-9 8" stroke-width="3"/><path d="M6 14h8m-6 12h6" stroke-width="1.3"/></g></symbol>
+    <symbol id="i-start" viewBox="0 0 40 40"><g fill="none" stroke="#638478" stroke-width="1.5" stroke-linecap="round"><circle cx="20" cy="21" r="9" stroke-dasharray="2.5 4"/><path d="M20 17v8m-4-4h8"/></g></symbol>
+  </defs>
+</svg>
+<header class="masthead">
+  <div class="mast-inner">
+    <div class="brand"><svg aria-hidden="true"><use href="#i-mark"/></svg><span>Береговое бюро<small>Островная почта</small></span></div>
+    <div class="mast-r"><span class="mast-line"></span><span class="issue" id="issue">Лоцманская серия · № 06</span><button class="help-button" data-action="help" type="button" aria-label="Памятка шкипера: правила игры" title="Памятка шкипера">?</button></div>
+  </div>
+</header>
+<main id="app" data-screen="home">
+  <section id="home" class="view home" aria-labelledby="home-title">
+    <div class="home-grid">
+      <div class="home-copy">
+        <p class="eyebrow"><span class="red-dash"></span> Почтовая навигация / 01</p>
+        <h1 id="home-title">Почта<br><em>отлива</em><span class="title-dot">.</span></h1>
+        <p class="lede">Между островами нет дорог. Есть ты, почтовый катер и течение, которое меняет мнение после каждого гребка.</p>
+        <button class="primary" data-action="start" type="button">Начать рейс <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        <p class="edition">Шесть рейсов <span>·</span> Без таймера</p>
+        <p id="load-error" class="load-error" role="alert" hidden></p>
+      </div>
+      <figure class="postcard" aria-label="Старинная почтовая открытка: катер держит курс к маяку на каменистом острове.">
+        <svg viewBox="0 0 580 395" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Карта рейда с островом, маяком и почтовым катером">
+          <defs>
+            <pattern id="grid-art" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M34 0H0V34" fill="none" stroke="#7ea294" stroke-width=".8" opacity=".65"/></pattern>
+            <pattern id="hatch-art" width="8" height="7" patternUnits="userSpaceOnUse"><path d="m-2 8 10-10m-3 12 6-6" fill="none" stroke="#567968" stroke-width="1.3"/></pattern>
+            <pattern id="sea-art" width="36" height="28" patternUnits="userSpaceOnUse"><path d="M5 18q3-1.6 5 0" fill="none" stroke="#72998b" stroke-width=".8"/></pattern>
+          </defs>
+          <rect x="0" y="0" width="580" height="395" fill="#bcd1bb"/>
+          <path d="M0 0h580v68C473 55 485 95 392 105S235 98 133 142 30 180 0 163z" fill="#cfdbc0"/>
+          <path d="M0 333q99-37 179-26t146-32q92-49 133-38 78 22 122-4v162H0z" fill="#a5c4b0"/>
+          <rect width="580" height="395" fill="url(#grid-art)"/><rect width="580" height="395" fill="url(#sea-art)"/>
+          <g fill="none" stroke="#577e6f" opacity=".8" stroke-width="1.1">
+            <path d="M-20 114C72 112 89 64 169 62s95-30 123-72M-20 123c96-3 117-53 188-54s101-29 135-76M-12 139c91-6 117-55 179-58s113-30 144-86"/>
+            <path d="M346 203c-43-14-62-44-44-68s50-26 82-47 60-44 97-40 68 33 115 24M333 207c-54-17-62-49-43-76s48-27 90-52 63-41 102-38 73 32 112 24M329 214c-52-16-74-53-48-88s62-31 99-56 67-41 105-35 77 30 116 24"/>
+            <path d="M529 226c24-3 46-13 65-19M509 236c46-4 67-17 90-22M495 248c40-6 72-13 100-27"/>
+            <path d="M-12 315c85-2 118-29 157-22s66 34 122 22m-279 9c80-2 121-27 155-22s61 34 127 21m-282 9c69 3 122-27 156-22s66 31 130 21"/>
+          </g>
+          <g fill="#e1dec0" stroke="#365d4e" stroke-width="2" stroke-linejoin="round">
+            <path d="m304 173 25-16 17 2 17-11 23-26 20-6 12-17 29-8 24-19 19-1 16-10 15 5 27-9 33 8v105l-16 9-26-4-25 16-11-3-18 17-30-2-26 10-25-3-30 6-24-6-11 2-12-8-15-6z"/>
+            <path d="m81 95 10-10 10 1 12-9 19-1 9 9-15 10-20 4z"/>
+            <path d="m290 182 6-7 10 1 8 7-11 4z"/>
+          </g>
+          <path d="m325 168 39-2 34-30 28-10 15-17 33-4 29-19 39-6 28-7v30l-58 11-32 19-25-1-26 20-33 10-20 13-36 11z" fill="url(#hatch-art)"/>
+          <g stroke="#384c3f" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m389 145 59-4 15 4-9 5-66 3z" fill="#84977b" stroke-width="1.8"/>
+            <path d="m407 141 6-53h17l8 51z" fill="#f5e8bc" stroke-width="2.2"/>
+            <path d="m410 118 3-18h18l3 18z" stroke="none" fill="#b74d36"/><path d="m406 140 2-10h28l2 9z" fill="#b74d36" stroke="none"/>
+            <path d="M409 87h25v4h-25zm2-14h20v14h-20z" fill="#f5df9e" stroke-width="1.9"/><path d="m407 73 14-13 14 13zm2 15h25" fill="#9d4432" stroke-width="1.8"/><path d="M421 59v-7m-6 23v10m9-10v10" fill="none" stroke-width="1.7"/>
+            <path d="m432 141 1-13 11-8 12 7-1 12z" fill="#ecdaaa" stroke-width="1.5"/><path d="m431 128 12-11 16 10z" fill="#a45137" stroke-width="1.2"/>
+          </g>
+          <path d="M48 274c53 19 109 4 166-17 58-20 98 5 146-24 34-20 53-36 77-37" fill="none" stroke="#95523c" stroke-width="2.7" stroke-dasharray="3 9" stroke-linecap="round"/>
+          <g fill="none" stroke="#9e553c" stroke-width="2"><circle cx="48" cy="274" r="5"/><path d="m432 191 10 10m0-10-10 10"/></g>
+          <g transform="translate(165,184) rotate(-8 70 50)" stroke="#30483f" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M-15 75c16 4 33 4 47 0m-25 7c17 3 33 3 47-1m31 3c19 2 38 1 51-4" fill="none" stroke="#709788" stroke-width="2"/>
+            <path d="M8 57q51 9 127-1l-20 20q-66 8-92-4z" fill="#b34f36" stroke-width="2.8"/><path d="M13 62q58 8 116-1" fill="none" stroke="#f8e9be" stroke-width="3"/>
+            <path d="m38 60 7-29 37-3 21 31z" fill="#f3e7be" stroke-width="2.4"/><g fill="#55776b" stroke-width="1.5"><path d="m49 35 13-.8v13l-16 .8zm18-1 12-.8 10.1 13.5L67 48z"/></g>
+            <path d="m39 31 44-5 3 4-45 5z" fill="#a94b34" stroke-width="1.7"/><path d="M62 27V5" fill="none" stroke-width="2.4"/><path d="m63 6 23 4-23 6z" fill="#b34f36" stroke-width="1.5"/>
+            <path d="m106 55 1-8 13-2 2 9z" fill="#dfbc82" stroke-width="1.5"/><path d="m107 47 7 4 6-6" fill="none" stroke-width="1.1"/>
+          </g>
+          <g transform="translate(68 72)" fill="none" stroke="#3b5f51"><circle r="16" stroke-width="1"/><path d="M0-29v10m0 38v10m-29-29h10m38 0h10"/><path d="m0-19 5 19-5-3-5 3z" fill="#355a4e"/><path d="m0 19 5-19-5 3-5-3z" fill="#ebddae"/><text y="-33" font-family="Georgia,serif" text-anchor="middle" fill="#355a4e" stroke="none" font-size="12">С</text></g>
+          <g fill="#385a4f" font-family="Georgia,serif" font-style="italic"><text x="329" y="111" transform="rotate(-12 329 111)" font-size="12">м. Дозорный</text><text x="39" y="237" transform="rotate(-8 39 237)" font-size="12">Почтовый рейд</text></g>
+          <g transform="translate(439 302) rotate(-12)" fill="none" stroke="#9b503a" opacity=".9"><circle r="34" stroke-width="1.8"/><circle r="29" stroke-width="1" stroke-dasharray="2 2.2"/><path d="M-22-9h44M-22 11h44" stroke-width="1"/><g fill="#905039" stroke="none" text-anchor="middle"><text y="-15" font-size="7" letter-spacing="1.5" font-family="sans-serif">ПОЧТА</text><text y="7" font-size="19" font-family="Georgia,serif">№ 06</text><text y="22" font-size="6.5" letter-spacing=".8" font-family="sans-serif">ПРИНЯТО</text></g><path d="M34-14q12 4 23 0t24 0m-46 6q12 4 23 0t24 0m-46 6q12 4 23 0t24 0" stroke-width="1.2"/></g>
+          <g fill="#426653" stroke="none" font-family="monospace" font-size="10" letter-spacing="1"><text x="21" y="369">ЛИСТ 06 • АРХИПЕЛАГ</text><text x="493" y="369">1 : 8 000</text></g>
+          <rect x="11" y="11" width="558" height="373" fill="none" stroke="#597866" opacity=".75"/><rect x="15" y="15" width="550" height="365" fill="none" stroke="#789383" stroke-width=".6"/>
+        </svg>
+        <figcaption><span>Рис. 1 · Почтовый рейд</span><span>Береговой атлас</span></figcaption>
+      </figure>
+    </div>
+    <div class="home-bottom"><span class="micro side-label">Из памятки<br>шкипера</span><p><b>01</b><span>Сними почту<br>со всех буёв.</span></p><p><b>02</b><span>Учти снос<br>по стрелке.</span></p><p><b>03</b><span>Дойди до пристани<br>раньше сумерек.</span></p></div>
+  </section>
+  <section id="game" class="view game" hidden aria-labelledby="route-name">
+    <header class="route-heading"><div><p class="eyebrow" id="route-area"></p><h1 id="route-name" tabindex="-1"></h1></div><div class="route-counter" aria-label="Рейс"><b id="route-no">01</b><span>/ <span id="route-total">06</span></span></div></header>
+    <div class="hud" aria-label="Сводка рейса">
+      <div class="stat phase"><svg aria-hidden="true"><use href="#i-tide"/></svg><span><small>Течение сейчас</small><strong id="phase-label">Прилив</strong></span></div>
+      <div class="stat"><svg aria-hidden="true"><use href="#i-envelope"/></svg><span><small>Буи собраны</small><strong id="buoys-collected">0 / 1</strong></span></div>
+      <div class="stat light"><svg aria-hidden="true"><use href="#i-sun"/></svg><span><small>Ходов осталось</small><strong id="moves-left">0</strong></span></div>
+    </div>
+    <div class="game-layout">
+      <div class="chart">
+        <div class="chart-caption"><span><span class="chart-cross">✣</span> Лоцманская карта</span><span id="chart-coord">А1</span></div>
+        <div class="chart-plate"><div class="board-with-axes"><div id="axis-x" class="axis x" aria-hidden="true"></div><div id="axis-y" class="axis y" aria-hidden="true"></div><div class="board" id="board" role="group" tabindex="0" aria-label="Карта рейса. Управление гребками доступно стрелками или кнопками штурвала."><div id="tile-grid" class="tile-grid" aria-hidden="true"></div><svg id="path-preview" aria-hidden="true" preserveAspectRatio="none"></svg></div></div></div>
+        <div class="chart-footer"><span id="chart-note">Стрелки показывают снос на этот ход.</span><span class="chart-north" aria-hidden="true">↑ С</span></div>
+      </div>
+      <div class="dockside">
+        <section id="event" class="event" hidden aria-labelledby="event-title"><p id="event-no" class="eyebrow"></p><h2 id="event-title" tabindex="-1"></h2><p id="event-text"></p><div id="event-actions"></div></section>
+        <section class="helm" aria-label="Управление">
+          <div class="panel-tag"><span>Штурвал</span><span class="tiny-number">01—05</span></div>
+          <div class="helm-row">
+            <div class="pad" aria-label="Грести или ждать">
+              <button type="button" class="pad-key up" data-cmd="U" aria-label="Грести вверх" title="Вверх (↑ или W)"><svg><use href="#i-arrow"/></svg></button>
+              <button type="button" class="pad-key left" data-cmd="L" aria-label="Грести влево" title="Влево (← или A)"><svg><use href="#i-arrow"/></svg></button>
+              <button type="button" class="pad-key wait" data-cmd="W" aria-label="Ждать один ход" title="Ждать (пробел)"><svg><use href="#i-wait"/></svg><span>Ждать</span></button>
+              <button type="button" class="pad-key right" data-cmd="R" aria-label="Грести вправо" title="Вправо (→ или D)"><svg><use href="#i-arrow"/></svg></button>
+              <button type="button" class="pad-key down" data-cmd="D" aria-label="Грести вниз" title="Вниз (↓ или S)"><svg><use href="#i-arrow"/></svg></button>
+            </div>
+            <div class="edit-actions"><button type="button" class="quiet" data-action="undo" aria-label="Отменить ход"><svg aria-hidden="true"><use href="#i-undo"/></svg>Отмена</button><button type="button" class="quiet" data-action="restart" aria-label="Начать рейс сначала"><svg aria-hidden="true"><use href="#i-reset"/></svg>Рейс заново</button></div>
+          </div>
+          <p class="keys-hint"><kbd>↑↓←→</kbd> / <kbd>WASD</kbd> грести <span>·</span> <kbd>пробел</kbd> ждать</p>
+          <p id="notice" class="notice" role="status" aria-live="polite" aria-atomic="true"></p>
+        </section>
+        <section class="manifest" aria-labelledby="manifest-title"><div class="panel-tag"><span id="manifest-title">Из судового журнала</span><svg aria-hidden="true"><use href="#i-envelope"/></svg></div><p id="route-intro"></p></section>
+        <div class="legend"><span><svg aria-hidden="true"><use href="#i-boat"/></svg>Катер</span><span><svg aria-hidden="true"><use href="#i-buoy"/></svg>Буй</span><span><svg aria-hidden="true"><use href="#i-harbor"/></svg>Пристань</span><span><svg aria-hidden="true"><use href="#i-rock"/></svg>Скалы</span></div>
+      </div>
+    </div>
+  </section>
+  <section class="view finish" id="finish" hidden aria-labelledby="finish-title">
+    <div class="final-stamp" aria-hidden="true"><svg><use href="#i-mark"/></svg><span>Почта вручена</span></div>
+    <p class="eyebrow"><span class="red-dash"></span> Последняя запись в журнале</p>
+    <h1 id="finish-title" tabindex="-1">Все письма <em>дома.</em></h1>
+    <p class="final-intro">На карте это были флажки. На берегу каждое письмо кто-то ждал. Последний рейс окончен.</p>
+    <div class="final-meta"><span id="delivered-count"></span><span>Журнал закрыт</span></div>
+    <ol id="ledger" class="ledger" aria-label="Журнал доставленных писем"></ol>
+    <div class="final-buttons"><button class="primary" type="button" data-action="replay">Пройти заново <svg aria-hidden="true"><use href="#i-reset"/></svg></button><button class="quiet" type="button" data-action="home">К обложке</button></div>
+  </section>
+</main>
+<dialog id="rules" aria-labelledby="rules-title">
+  <div class="rules-top"><p class="eyebrow"><span class="red-dash"></span> Справочник ББ / 06</p><button class="icon-close" type="button" data-action="close-help" aria-label="Закрыть памятку">×</button></div>
+  <h2 id="rules-title">Памятка <em>шкипера</em></h2>
+  <ol class="rules-list">
+    <li><b>Сними почту с буёв.</b> Подбери все буи с флажками и закончи ход у домика-пристани. С пустыми руками можно пройти мимо, но письмо не будет доставлено.</li>
+    <li><b>Сначала гребок, потом снос.</b> Греби на одну клетку по стороне или жди на месте. Если окажешься на стрелке, она перенесёт катер ещё ровно на одну клетку. Второго сноса в тот же ход нет.</li>
+    <li><b>Каждый ход переворачивает течение.</b> Прилив сменяется отливом и обратно. Стрелки на карте уже показывают верное направление для текущего хода. Ожидание тоже тратит ход и включает снос.</li>
+    <li><b>Береги свет и обшивку.</b> Вручную нельзя войти в скалы или за край: ход не тратится. Если туда вынесло течением, это крушение. Не уложился в запас ходов — наступили сумерки. Доставка в последний ход засчитывается.</li>
+  </ol>
+  <p class="rules-controls"><b>За штурвалом:</b> стрелки или WASD — грести, пробел — ждать. Мышью и пальцем нажимай на штурвал или на соседнюю клетку. После ошибки можно отменить ход или заново начать текущий рейс.</p>
+  <button class="primary" type="button" data-action="close-help">Понятно <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+</dialog>
+<noscript><p class="noscript">Для игры нужен включённый JavaScript. Катер не обращается к сети.</p></noscript>
+</body>
+</html>

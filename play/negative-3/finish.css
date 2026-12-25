@@ -1,0 +1,53 @@
+/* Узлы, которые принадлежат контроллеру и не зависят от авторского оформления. */
+.skip{position:absolute;left:1rem;top:.5rem;z-index:5;transform:translateY(-200%);background:#fffaf0;color:#171c1b;padding:.75rem}
+.skip:focus{transform:none}
+.viewfinder>svg,.print-image>svg,.mini-image>svg{display:block;width:100%;height:auto}
+.eyebrow,.job-state,.print-no,.mini-caption,.section-no{font-variant-numeric:tabular-nums}
+.job-copy>div{display:flex;align-items:baseline;gap:.45rem;justify-content:space-between}
+.job-state{font-size:.64rem;letter-spacing:.045em;font-weight:650;white-space:nowrap}
+.job-copy p,.roll-note{line-height:1.45}
+.bird-emblem{display:block;flex:0 0 auto}
+.bird-emblem svg{width:36px;height:36px;display:block}
+.bird-readout{display:grid;min-width:0}
+.bird-readout strong{font-size:.86rem}
+.bird-readout>span{display:block;font-variant-numeric:tabular-nums;line-height:1.4;font-size:.73rem}
+.bird-readout small{opacity:.82;font:inherit}
+.bird-readout .then{font-weight:550}
+.blank-negative{display:grid;place-items:center;min-height:44px;background:repeating-linear-gradient(130deg,transparent 0 7px,rgba(115,111,85,.09) 7px 8px),#e2dfd1;color:#575c51;letter-spacing:.07em}
+.blank-negative span{font-size:.74rem;line-height:1.2}
+.mini-image{width:100%;overflow:hidden}
+.large-print{display:block;background:transparent;padding:0;border:0;width:100%;cursor:zoom-in;text-align:left;color:inherit}
+.checks{margin:.65rem 0 0;padding:0;list-style:none}
+.checks li{line-height:1.4;font-size:.86rem;margin:.13rem 0}
+.checks li span{display:inline-block;min-width:1em;font-weight:700}
+.checks li.miss{color:#942e25}
+.print-no{font-size:.65rem;letter-spacing:.065em;font-weight:700}
+.photo-dialog .print-image{max-height:52vh;overflow:hidden}
+.photo-dialog .print-image svg{max-height:52vh}
+.photo-dialog .checks{margin-bottom:1rem}
+.help-dialog .x{min-width:44px;min-height:44px;font-size:1.3rem}
+.how-steps{padding-left:1.35rem}
+.how-steps li{line-height:1.45;margin:.45rem 0}
+.score-stamp{display:grid;align-content:center;justify-items:center;flex:none}
+.score-stamp strong{line-height:1.05;font-size:clamp(2rem,4vw,4rem);font-family:Georgia,serif}
+.score-stamp span{font-size:.73rem}
+:focus-visible{outline:3px solid #227873;outline-offset:3px}
+#camera-title:focus,#result-title:focus{outline:none}
+@media(max-width:640px){.bird-emblem svg{width:26px;height:26px}.prediction{min-width:0}.bird-readout>span{font-size:.72rem}.job-state{font-size:.62rem}.mini-frame .mini-caption{overflow-wrap:anywhere}}
+.brand h1 span{font-style:italic;color:var(--oxide)}
+.camera-cap .eyebrow{color:#ded0ad;margin:.1rem 0 .18rem;font-size:.62rem}
+h2.camera-title{margin:0;font-size:clamp(.83rem,1.1vw,1.04rem);letter-spacing:.025em}
+.assignment-strap{display:flex;align-items:baseline;gap:.7rem;flex-wrap:wrap}
+.assignment-strap .eyebrow{flex:none}
+.assignment-strap>div{flex:1 1 13rem;min-width:0}
+.assignment-strap p{margin:.12rem 0 0}
+.job-copy p{margin:.2rem 0 0}
+.bird-emblem svg{max-width:none;max-height:none}
+.prediction .bird-readout small{display:inline}
+.mini-frame.empty .blank-negative{color:#d1ceae;background:repeating-linear-gradient(130deg,transparent 0 7px,rgba(233,230,200,.08) 7px 8px),#363d34}
+.result-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.result-heading h2{margin:.2rem 0 .35rem}
+.score-stamp{border:2px solid #91402d;outline:1px solid #91402d;outline-offset:-6px;padding:.65rem 1rem;color:#873723;transform:rotate(-3deg)}
+.print-card .checks{padding-inline-start:0}
+@media(min-width:920px){.console-head{display:flex;align-items:center;justify-content:space-between;gap:1em}.console-head .forecast-chooser{width:min(55%,23rem)}}
+@media(max-width:640px){.assignment-strap{gap:.15rem .5rem}.camera-cap .eyebrow{font-size:.54rem}.score-stamp{padding:.5rem}.bird-emblem{max-height:24px}.bird-emblem svg{max-width:none;max-height:24px}.prediction .bird-readout small{font-size:.69rem}.bird-readout>span{line-height:1.28}.result-heading>div:first-child{min-width:0}}
